@@ -561,3 +561,5 @@ h1,h2,h3,h4{font-family:var(--f-disp);font-weight:700;line-height:1.02;letter-sp
 @media(prefers-reduced-motion:reduce){.rev{opacity:1;transform:none}.faixa .wrap{animation:none}}
 .faixa .dup{display:none}
 @media(max-width:900px){.faixa .dup{display:inline}}
+
+.rodape .realiz{color:#e9c66f;text-decoration:underline;text-underline-offset:3px}
