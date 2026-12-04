@@ -1,0 +1,66 @@
+/* Dados da 8ª Canindé Expo Tattoo. Planta = "Mapa do Evento" oficial (post de 21/07/2026): 30 estandes de 3 x 2 m.
+   Valores do lote: CONFIRMAR com o Ralado (estão marcados no README). */
+window.EXPO = {
+  nome: 'Canindé Expo Tattoo',
+  edicao: '8ª edição',
+  datas: '26 e 27 de junho de 2027',
+  dias: [{ d: 'Sábado', dt: '26/06' }, { d: 'Domingo', dt: '27/06' }],
+  local: 'Jardineira Park Hotel',
+  endereco: 'BR-020, Km 305, Jubaia · Canindé-CE',
+  zap: '5585998346964',
+  zapTxt: '(85) 99834-6964',
+  ig: 'https://www.instagram.com/caninde_expotattoo2026/',
+  lote: '1º lote',
+  // centavos
+  precos: { completo: 75000, individual: 40000 },
+  descPix: 0.05,
+  maxCartao: 5,
+  medida: '3 × 2 m (6 m²)',
+};
+
+// setores do salão (cores do mapa)
+window.SETORES = {
+  entrada:  { nome: 'Perto da Entrada',    cor: '#d4a441' },
+  principal:{ nome: 'Corredor Principal',  cor: '#2f8f8a' },
+  central:  { nome: 'Ala Central',         cor: '#3d6fa8' },
+  fundo:    { nome: 'Fundo do Salão',      cor: '#7a5aa6' },
+  especial: { nome: 'Estande Especial',    cor: '#c8442f' },
+};
+
+// coordenadas no viewBox 0 0 640 840 (tiradas da planta oficial, 1 px da arte = 1 unidade, deslocada)
+(function () {
+  const ox = 380, oy = 500;
+  const R = (id, x0, y0, x1, y1, setor) => ({ id, x: x0 - ox, y: y0 - oy, w: x1 - x0, h: y1 - y0, setor });
+  const L = [];
+  L.push(R('1B', 455, 615, 497, 735, 'especial'));
+  [['26', 499], ['27', 583], ['28', 668], ['29', 754], ['30', 840]].forEach(([n, x]) => L.push(R(n, x, 548, x + 82, 598, 'fundo')));
+  L.push(R('31', 930, 602, 985, 672, 'fundo'));
+  [['25', 555], ['24', 640], ['23', 725], ['22', 811]].forEach(([n, x]) => L.push(R(n, x, 685, x + 82, 735, 'central')));
+  [['17', 468], ['18', 553], ['19', 639], ['20', 725], ['21', 811]].forEach(([n, x]) => L.push(R(n, x, 748, x + 82, 798, 'central')));
+  [['16', 468], ['15', 553], ['13', 639], ['12', 725], ['11', 811]].forEach(([n, x]) => L.push(R(n, x, 875, x + 82, 925, 'principal')));
+  [['08', 639], ['09', 725], ['10', 811]].forEach(([n, x]) => L.push(R(n, x, 932, x + 82, 982, 'principal')));
+  [['03', 1058], ['02', 1143], ['01', 1228]].forEach(([n, y]) => L.push(R(n, 418, y, 474, y + 80, 'entrada')));
+  [['07', 1058], ['06', 1143], ['05', 1228]].forEach(([n, y]) => L.push(R(n, 553, y, 609, y + 80, 'entrada')));
+  window.ESTANDES = L;
+})();
+
+// ---- estado (prévia: reservas ficam no navegador) ----
+window.Reservas = {
+  k: 'cet8-reservas',
+  todas() { try { return JSON.parse(localStorage.getItem(this.k)) || [] } catch (e) { return [] } },
+  salvar(l) { localStorage.setItem(this.k, JSON.stringify(l)) },
+  add(r) { const l = this.todas(); l.push(r); this.salvar(l); return r },
+  atualizar(cod, p) { const l = this.todas(); const r = l.find(x => x.codigo === cod); if (r) Object.assign(r, p); this.salvar(l); return r },
+  doEstande(id) { return this.todas().filter(r => r.estande === id && r.status !== 'expirado') },
+  status(id) {
+    const rs = this.doEstande(id);
+    if (rs.some(r => r.tipo === 'completo')) return { s: 'vendido', vagas: [], r: rs };
+    const ocup = rs.filter(r => r.tipo === 'individual').map(r => r.vaga);
+    if (ocup.length >= 2) return { s: 'vendido', vagas: [], r: rs };
+    if (ocup.length === 1) return { s: 'parcial', vagas: [1, 2].filter(v => !ocup.includes(v)), r: rs };
+    return { s: 'livre', vagas: [1, 2], r: rs };
+  },
+};
+
+window.brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+window.brl0 = c => 'R$ ' + Math.round(c / 100).toLocaleString('pt-BR');
