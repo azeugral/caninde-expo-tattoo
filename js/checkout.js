@@ -1,5 +1,5 @@
 /* checkout do expositor em 2 etapas (formato da referência): identificação + pagamento → Pix / entrada / cartão por link */
-(function () {
+Reservas.pronto.then(function () {
   const F = document.getElementById('ck-form');
   if (!F) return;
   const qs = new URLSearchParams(location.search);
@@ -104,6 +104,7 @@
     if (st.s === 'vendido' || (tipo === 'completo' && st.s !== 'livre') || (tipo === 'individual' && !st.vagas.includes(vaga))) { alert('Esse espaço acabou de ser reservado. Escolha outro no croqui.'); location.href = 'croqui.html'; return }
     const btn = $('#ck-btn'); btn.disabled = true; btn.textContent = 'Reservando no croqui…';
     const v = valor(); const nome = F.nome.value.trim();
+    if (EXPO.api) { reservarApi(btn, nome); return }
     const ini = nome.split(/\s+/).filter(w => w.length > 2).slice(0, 2).map(w => w[0].toUpperCase() + '.').join('');
     const r = Reservas.add({
       codigo: 'CET8-' + Math.random().toString(36).slice(2, 7).toUpperCase(), estande: est, tipo, vaga: tipo === 'individual' ? vaga : null,
@@ -114,10 +115,46 @@
     setTimeout(() => etapa2(r), 700);
   });
 
+  // reserva de verdade: segura o espaço no servidor e devolve o Pix (ou o link do cartão)
+  function reservarApi(btn, nome) {
+    const eg = $('#erro-geral');
+    const falha = m => { eg.textContent = m; eg.style.display = 'block'; btn.disabled = false; ajusta(); eg.scrollIntoView({ behavior: 'smooth', block: 'center' }) };
+    if (Reservas.offline) return falha('Não conseguimos falar com o sistema de reservas agora. Atualize a página e tente de novo, ou chame a organização no WhatsApp.');
+    fetch(EXPO.api + '/reservas', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        estande: est, tipo, vaga: tipo === 'individual' ? vaga : null, forma: pag, aceite: F.aceite.checked,
+        comprador: { nome, artistico: F.artistico.value.trim(), documento: F.doc.value.trim(), email: F.email.value.trim().toLowerCase(), whatsapp: F.tel.value.trim(), cidade: F.cidade.value.trim(), uf: fx.checked ? '' : F.uf.value, estrangeiro: fx.checked },
+      }),
+    }).then(async res => {
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok) { if (res.status === 409) { alert(j.erro || 'Esse espaço acabou de ser reservado.'); location.href = 'croqui.html'; return } return falha(j.erro || 'Não foi possível reservar agora. Tente de novo.') }
+      const r = Reservas.add({
+        codigo: j.codigo, estande: j.estande, tipo: j.tipo, vaga: j.vaga, setor: SETORES[ESTANDES.find(x => x.id === j.estande).setor].nome,
+        nome, artistico: F.artistico.value.trim(), email: F.email.value.trim().toLowerCase(), tel: F.tel.value.trim(), cidade: F.cidade.value.trim(), uf: fx.checked ? 'EX' : F.uf.value,
+        pag: j.forma, valor: j.valor, total: j.total, entrada: j.entrada, status: 'aguardando', criado: Date.now(),
+        pixCopia: j.pix && j.pix.copia, link: j.link, simulado: j.simulado, expira: j.expira_em, api: true,
+      });
+      etapa2(r);
+    }).catch(() => falha('Sem conexão com o sistema de reservas. Confira a internet e tente de novo.'));
+  }
+
   function etapa2(r) {
     const box = $('#ck-esq');
     const esp = r.tipo === 'individual' ? `a Vaga ${r.vaga} do Estande #${r.estande}` : `o Estande #${r.estande}`;
     window.scrollTo({ top: box.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' });
+    if (r.pag === 'cartao' && r.api) {
+      box.innerHTML = `<span class="prazo"><i></i>Pré-reserva de 48 horas garantida no croqui</span>
+        <h2 style="margin-top:16px">${r.tipo === 'individual' ? `Vaga ${r.vaga} (Estande #${r.estande}) pré-reservada!` : `Estande #${r.estande} pré-reservado no seu nome!`}</h2>
+        <p class="sub">Pedido <b>${r.codigo}</b>. Seu espaço fica protegido por 48 horas enquanto você paga no cartão, em até ${EXPO.maxCartao}x, no ambiente seguro do Mercado Pago.</p>
+        <div class="ok-dados"><div class="ln"><span>Expositor:</span><b>${esc(r.nome)}</b></div><div class="ln"><span>Espaço selecionado:</span><b>${r.tipo === 'individual' ? `Estande #${r.estande} · Vaga ${r.vaga}` : `Estande #${r.estande}`} (${r.setor})</b></div>
+        <div class="ln"><span>Condição:</span><b>Até ${EXPO.maxCartao}x de ${brl(Math.round(r.valor / EXPO.maxCartao))}</b></div><div class="ln"><span>Total:</span><b>${brl(r.valor)}</b></div></div>
+        <a class="btn-ck" style="display:block;text-align:center" href="${esc(r.link)}">Pagar no cartão com Mercado Pago →</a>
+        <div class="radar" style="margin-top:18px"><span class="pulso"></span><div><b>Confirmação automática</b><p>Assim que o Mercado Pago aprovar o cartão, o espaço fica garantido no seu nome e você volta para esta página.</p></div></div>
+        <p style="text-align:center;margin-top:16px"><a class="link-seta" href="croqui.html">Voltar ao croqui</a></p>`;
+      radar(r, null);
+      return;
+    }
     if (r.pag === 'cartao') {
       const msg = `Olá! Fiz a pré-reserva ${r.codigo} ${r.tipo === 'individual' ? 'da Vaga ' + r.vaga + ' do' : 'do'} Estande #${r.estande} na Canindé Expo Tattoo e quero o link do cartão (até ${EXPO.maxCartao}x).`;
       box.innerHTML = `<span class="prazo"><i></i>Pré-reserva de 48 horas garantida no croqui</span>
@@ -131,7 +168,8 @@
       return;
     }
     const cobrar = r.pag === 'parcelado' ? r.entrada : r.total;
-    const payload = Pix.payload({ chave: 'pix-demonstracao@exemplo.com', nome: 'CANINDE EXPO TATTOO', cidade: 'CANINDE', valor: cobrar, txid: r.codigo.replace(/-/g, '') });
+    const payload = r.pixCopia || Pix.payload({ chave: 'pix-demonstracao@exemplo.com', nome: 'CANINDE EXPO TATTOO', cidade: 'CANINDE', valor: cobrar, txid: r.codigo.replace(/-/g, '') });
+    const demo = !r.api || r.simulado;
     box.innerHTML = `<span class="prazo"><i></i>Prazo de pagamento: 24 horas para o Pix</span>
       <h2 style="margin-top:16px">Pague com Pix para confirmar ${esp}</h2>
       <p class="sub">Código do pedido: <b>${r.codigo}</b> · espaço reservado por 24h aguardando a confirmação do banco</p>
@@ -144,17 +182,36 @@
       <div class="radar"><span class="pulso"></span><div><b>Radar bancário ativo · verificação automática a cada 4s</b><p>Assim que você fizer o Pix no seu banco, o sistema reconhece o crédito e libera o seu espaço. Não precisa mandar comprovante.</p></div></div>
       <button class="btn-ck" id="ja-paguei" type="button">Já realizei o Pix! Atualizar status</button>
       <p class="sub" id="radar-msg" style="text-align:center;margin-top:10px;min-height:20px"></p>
-      <div class="demo"><b>Prévia:</b> este Pix é de demonstração e nenhum banco aceita a chave. No site final, a cobrança sai da conta da organização (Mercado Pago) e a confirmação é automática. <button type="button" id="simula" style="color:#f0cf7a;text-decoration:underline;font-weight:700">Simular a confirmação do banco</button></div>`;
+      ${demo ? `<div class="demo"><b>Prévia:</b> este Pix é de demonstração e nenhum banco aceita a chave. No site final, a cobrança sai da conta da organização (Mercado Pago) e a confirmação é automática. <button type="button" id="simula" style="color:#f0cf7a;text-decoration:underline;font-weight:700">Simular a confirmação do banco</button></div>` : ''}`;
     Pix.qr($('#qr'), payload);
     $('#copiar').addEventListener('click', () => { navigator.clipboard && navigator.clipboard.writeText(payload); $('#copiar').textContent = 'Código copiado ✓' });
-    const confere = manual => {
-      const a = Reservas.todas().find(x => x.codigo === r.codigo);
-      if (a && (a.status === 'pago' || a.status === 'sinal')) { clearInterval(t); sucesso(a); return }
-      if (manual) $('#radar-msg').textContent = 'Ainda não identificamos o crédito. O radar tenta de novo em instantes.';
-    };
-    const t = setInterval(() => confere(false), 4000);
+    const confere = radar(r, $('#radar-msg'));
     $('#ja-paguei').addEventListener('click', () => { $('#ja-paguei').textContent = 'Consultando o banco…'; setTimeout(() => { $('#ja-paguei').textContent = 'Já realizei o Pix! Atualizar status'; confere(true) }, 900) });
-    $('#simula').addEventListener('click', () => { Reservas.atualizar(r.codigo, { status: r.pag === 'parcelado' ? 'sinal' : 'pago', pagoEm: Date.now() }); confere(false) });
+    if ($('#simula')) $('#simula').addEventListener('click', () => {
+      if (r.api) fetch(`${EXPO.api}/reservas/${r.codigo}/simular`, { method: 'POST' }).then(() => confere(false));
+      else { Reservas.atualizar(r.codigo, { status: r.pag === 'parcelado' ? 'sinal' : 'pago', pagoEm: Date.now() }); confere(false) }
+    });
+  }
+
+  // radar: pergunta o status a cada 4 s (na API ou, na demonstração, no navegador)
+  function radar(r, msgEl) {
+    let t;
+    const ok = a => { clearInterval(t); sucesso(Object.assign({}, r, a)) };
+    const confere = manual => {
+      if (r.api) {
+        fetch(`${EXPO.api}/reservas/${r.codigo}`, { cache: 'no-store' }).then(x => x.json()).then(j => {
+          if (j.status === 'pago' || j.status === 'sinal') { const a = Reservas.atualizar(r.codigo, { status: j.status, pagoEm: Date.now() }); ok(a || { status: j.status }) }
+          else if (j.status === 'expirado' || j.status === 'cancelado') { clearInterval(t); if (msgEl) msgEl.textContent = 'O prazo desta reserva acabou e o espaço foi liberado. Faça uma nova reserva no croqui.' }
+          else if (manual && msgEl) msgEl.textContent = 'Ainda não identificamos o crédito. O radar tenta de novo em instantes.';
+        }).catch(() => { if (manual && msgEl) msgEl.textContent = 'Sem conexão agora. O radar tenta de novo em instantes.' });
+        return;
+      }
+      const a = Reservas.todas().find(x => x.codigo === r.codigo);
+      if (a && (a.status === 'pago' || a.status === 'sinal')) { ok(a); return }
+      if (manual && msgEl) msgEl.textContent = 'Ainda não identificamos o crédito. O radar tenta de novo em instantes.';
+    };
+    t = setInterval(() => confere(false), 4000);
+    return confere;
   }
 
   function sucesso(r) {
@@ -172,4 +229,18 @@
   }
 
   ajusta();
-})();
+
+  // volta do Mercado Pago (cartão) ou página recarregada no meio do pagamento
+  const cod = qs.get('reserva');
+  if (cod && EXPO.api) {
+    fetch(`${EXPO.api}/reservas/${encodeURIComponent(cod)}`, { cache: 'no-store' }).then(x => x.ok ? x.json() : null).then(j => {
+      if (!j) return;
+      const local = Reservas.todas().find(x => x.codigo === j.codigo) || {};
+      const r = Object.assign({ nome: local.nome || 'Expositor', email: local.email || 'o seu e-mail', setor: SETORES[ESTANDES.find(x => x.id === j.estande).setor].nome }, local,
+        { codigo: j.codigo, estande: j.estande, tipo: j.tipo, vaga: j.vaga, pag: j.forma, valor: j.valor, total: j.total, entrada: j.forma === 'parcelado' ? j.cobrar_agora : null, pixCopia: j.pix && j.pix.copia, link: j.link, api: true });
+      est = j.estande; tipo = j.tipo; if (j.vaga) vaga = j.vaga; pag = j.forma; ajusta();
+      if (j.status === 'pago' || j.status === 'sinal') { Reservas.atualizar(j.codigo, { status: j.status }); sucesso(Object.assign(r, { status: j.status })) }
+      else if (j.status === 'pendente') etapa2(r);
+    });
+  }
+});

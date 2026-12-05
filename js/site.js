@@ -5,13 +5,15 @@
   if (b) b.addEventListener('click', () => { nav.classList.toggle('aberto'); b.setAttribute('aria-expanded', nav.classList.contains('aberto')) });
 
   // preços onde houver data-preco
-  document.querySelectorAll('[data-preco]').forEach(el => {
+  const precos = () => document.querySelectorAll('[data-preco]').forEach(el => {
     const t = el.dataset.preco, p = EXPO.precos[t];
     if (el.dataset.fmt === 'pix') el.textContent = brl(Math.round(p * (1 - EXPO.descPix)));
     else if (el.dataset.fmt === 'parc') el.textContent = brl(Math.round(p / 3));
     else if (el.dataset.fmt === 'cartao') el.textContent = brl(Math.round(p / EXPO.maxCartao));
     else el.textContent = brl0(p);
   });
+  precos();
+  if (window.Reservas && Reservas.pronto) Reservas.pronto.then(precos); // preços oficiais vêm da API
 
   // cookies (sem rastreador nenhum: só guarda a escolha)
   const ck = document.querySelector('.cookie');

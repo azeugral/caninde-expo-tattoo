@@ -44,14 +44,29 @@ window.SETORES = {
   window.ESTANDES = L;
 })();
 
-// ---- estado (prévia: reservas ficam no navegador) ----
+// ---- API de reservas (LRGZ Pagamentos). Vazio = modo demonstração, com as reservas só no navegador.
+EXPO.api = (/^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:8787' : 'https://pagar.lrgz.com.br') + '/api/expo/caninde-2027';
+
+// ---- estado: mapa vem da API; a cópia local guarda só as reservas feitas neste aparelho (portal) ----
 window.Reservas = {
   k: 'cet8-reservas',
+  remoto: null,
+  offline: false,
+  carregar() {
+    if (!EXPO.api) return Promise.resolve();
+    return fetch(EXPO.api, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json() }).then(j => {
+      this.remoto = j.reservas || []; this.aberto = j.aberto !== false;
+      if (j.precos) EXPO.precos = j.precos;
+      if (j.desc_pix != null) EXPO.descPix = j.desc_pix;
+      if (j.max_cartao) EXPO.maxCartao = j.max_cartao;
+      if (j.lote) EXPO.lote = j.lote;
+    }).catch(() => { this.offline = true; this.remoto = [] });
+  },
   todas() { try { return JSON.parse(localStorage.getItem(this.k)) || [] } catch (e) { return [] } },
   salvar(l) { localStorage.setItem(this.k, JSON.stringify(l)) },
   add(r) { const l = this.todas(); l.push(r); this.salvar(l); return r },
   atualizar(cod, p) { const l = this.todas(); const r = l.find(x => x.codigo === cod); if (r) Object.assign(r, p); this.salvar(l); return r },
-  doEstande(id) { return this.todas().filter(r => r.estande === id && r.status !== 'expirado') },
+  doEstande(id) { return (this.remoto || this.todas()).filter(r => r.estande === id && r.status !== 'expirado' && r.status !== 'cancelado') },
   status(id) {
     const rs = this.doEstande(id);
     if (rs.some(r => r.tipo === 'completo')) return { s: 'vendido', vagas: [], r: rs };
@@ -64,3 +79,4 @@ window.Reservas = {
 
 window.brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 window.brl0 = c => 'R$ ' + Math.round(c / 100).toLocaleString('pt-BR');
+Reservas.pronto = Reservas.carregar();

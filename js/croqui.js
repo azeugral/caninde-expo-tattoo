@@ -1,5 +1,5 @@
 /* croqui interativo: planta oficial, filtros por setor, busca, planta/grade, painel do estande */
-(function () {
+Reservas.pronto.then(function () {
   const raiz = document.getElementById('croqui');
   if (!raiz) return;
   const NS = 'http://www.w3.org/2000/svg';
@@ -142,4 +142,4 @@
   const q = new URLSearchParams(location.search).get('estande');
   if (q && ESTANDES.find(e => e.id === q)) escolhe(q);
   else if (pd) { const e = ESTANDES.slice().sort((a, b) => (parseInt(a.id) || 99) - (parseInt(b.id) || 99)).find(e => Reservas.status(e.id).s !== 'vendido'); if (e) pd.textContent = `Ver primeiro estande disponível (#${e.id})` }
-})();
+});
