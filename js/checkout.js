@@ -179,7 +179,7 @@ Reservas.pronto.then(function () {
         <p class="sub">${r.pag === 'parcelado' ? `Pagando esta entrada em até 24h, seu espaço fica travado no mapa. As 2 parcelas de ${brl(Math.round(r.valor / 3))} vencem em 30 e 60 dias, também no Pix.` : 'Pagamento único à vista, com o desconto do Pix já aplicado.'}</p>
         <textarea readonly id="cc">${payload}</textarea>
         <button class="btn btn-ouro btn-sm" id="copiar" type="button">Copiar código Pix</button></div></div>
-      <div class="radar"><span class="pulso"></span><div><b>Radar bancário ativo · verificação automática a cada 4s</b><p>Assim que você fizer o Pix no seu banco, o sistema reconhece o crédito e libera o seu espaço. Não precisa mandar comprovante.</p></div></div>
+      <div class="radar"><span class="pulso"></span><div><b>Radar bancário ativo · verificação automática a cada 3s</b><p>Assim que você fizer o Pix no seu banco, o sistema reconhece o crédito e libera o seu espaço. Não precisa mandar comprovante.</p></div></div>
       <button class="btn-ck" id="ja-paguei" type="button">Já realizei o Pix! Atualizar status</button>
       <p class="sub" id="radar-msg" style="text-align:center;margin-top:10px;min-height:20px"></p>
       ${demo ? `<div class="demo"><b>Prévia:</b> este Pix é de demonstração e nenhum banco aceita a chave. No site final, a cobrança sai da conta da organização (Mercado Pago) e a confirmação é automática. <button type="button" id="simula" style="color:#f0cf7a;text-decoration:underline;font-weight:700">Simular a confirmação do banco</button></div>` : ''}`;
@@ -193,13 +193,13 @@ Reservas.pronto.then(function () {
     });
   }
 
-  // radar: pergunta o status a cada 4 s (na API ou, na demonstração, no navegador)
+  // radar: pergunta o status a cada 3 s (na API ou, na demonstração, no navegador)
   function radar(r, msgEl) {
     let t;
     const ok = a => { clearInterval(t); sucesso(Object.assign({}, r, a)) };
     const confere = manual => {
       if (r.api) {
-        fetch(`${EXPO.api}/reservas/${r.codigo}`, { cache: 'no-store' }).then(x => x.json()).then(j => {
+        fetch(`${EXPO.api}/reservas/${r.codigo}${manual ? '?agora=1' : ''}`, { cache: 'no-store' }).then(x => x.json()).then(j => {
           if (j.status === 'pago' || j.status === 'sinal') { const a = Reservas.atualizar(r.codigo, { status: j.status, pagoEm: Date.now() }); ok(a || { status: j.status }) }
           else if (j.status === 'expirado' || j.status === 'cancelado') { clearInterval(t); if (msgEl) msgEl.textContent = 'O prazo desta reserva acabou e o espaço foi liberado. Faça uma nova reserva no croqui.' }
           else if (manual && msgEl) msgEl.textContent = 'Ainda não identificamos o crédito. O radar tenta de novo em instantes.';
@@ -210,7 +210,8 @@ Reservas.pronto.then(function () {
       if (a && (a.status === 'pago' || a.status === 'sinal')) { ok(a); return }
       if (manual && msgEl) msgEl.textContent = 'Ainda não identificamos o crédito. O radar tenta de novo em instantes.';
     };
-    t = setInterval(() => confere(false), 4000);
+    t = setInterval(() => confere(false), 3000);
+    confere(false);
     return confere;
   }
 
