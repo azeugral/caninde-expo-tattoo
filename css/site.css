@@ -563,3 +563,15 @@ h1,h2,h3,h4{font-family:var(--f-disp);font-weight:700;line-height:1.02;letter-sp
 @media(max-width:900px){.faixa .dup{display:inline}}
 
 .rodape .realiz{color:#e9c66f;text-decoration:underline;text-underline-offset:3px}
+
+/* portal do expositor */
+.pt-linha{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:7px 0;border-top:1px solid rgba(212,164,65,.15);font-size:14px}
+.pt-linha:first-of-type{margin-top:10px}
+.pt-linha span{color:#b8ad93}
+.pt-linha b{color:#f3ead2;font-weight:600;text-align:right}
+.pt-selo{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:3px;border:1px solid currentColor}
+.pt-selo.ok{color:#7fd68a}.pt-selo.meio{color:#e8c46a}.pt-selo.espera{color:#e8a35a}.pt-selo.fora{color:#9a9080}
+.ok-codigo{margin:18px 0 6px;padding:14px 16px;border:1px dashed rgba(212,164,65,.6);border-radius:8px}
+.ok-codigo span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#b8ad93}
+.ok-codigo>b{display:block;font-size:26px;letter-spacing:.06em;color:var(--ouro-cl);margin:4px 0 6px}
+.ok-codigo small{display:block;color:#cfc4aa;font-size:13px;line-height:1.5}

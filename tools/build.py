@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '10'  # versão dos assets (cache)
+V = '11'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -367,19 +367,13 @@ PAGES['checkout.html'] = head('Checkout do expositor · Canindé Expo Tattoo 202
 PAGES['portal.html'] = head('Portal do Expositor · Canindé Expo Tattoo 2027', 'Acompanhe a sua reserva de estande.', 'portal.html') + f'''
 <main class="portal">
 <div class="lado-a"><span class="rot">Portal exclusivo · expositores</span><h1 style="margin-top:14px">Seu estande,<br><em>na palma da mão.</em></h1><p class="muted" style="max-width:420px;margin-top:14px">Veja o estande reservado, o status do pagamento, as parcelas e as orientações de credenciamento.</p>
-<ul><li><b>Status da reserva</b>Pago, sinal ou aguardando, em tempo real.</li><li><b>Credenciamento</b>Pulseiras e credenciais da sua equipe.</li><li><b>Parcelas</b>Próximos vencimentos no Pix.</li></ul></div>
+<ul><li><b>Status da reserva</b>Pago, sinal ou aguardando, em tempo real.</li><li><b>Credenciamento</b>Quantas credenciais o seu espaço dá direito.</li><li><b>Parcelas</b>Vencimentos e o Pix de cada parcela.</li></ul></div>
 <div class="lado-b"><form id="pt-form" novalidate><span class="etapa">Entrar no portal</span><h2 style="font-size:26px;color:#f3ead2;margin:8px 0 18px">Acesse com o e-mail da reserva</h2>
 <div class="campo" style="margin-bottom:14px"><label class="lbl">E-mail</label><input name="email" type="email" placeholder="contato@estudio.com.br" autocomplete="email"></div>
-<div class="campo" style="margin-bottom:18px"><label class="lbl">Código do pedido</label><input name="cod" placeholder="CET8-XXXXX"></div>
-<button class="btn-ck">Acessar meu painel</button><p class="sub" style="margin-top:14px;font-size:13px">O código está no e-mail de confirmação. Perdeu? <a class="link-seta" href="{ZAP}?text=Perdi%20o%20c%C3%B3digo%20da%20minha%20reserva" target="_blank" rel="noopener">Fale no WhatsApp</a></p><div id="pt-res"></div></form></div>
+<div class="campo" style="margin-bottom:18px"><label class="lbl">Código do pedido</label><input name="cod" placeholder="CET8-XXXXXXXX" autocapitalize="characters" autocomplete="off"></div>
+<button class="btn-ck">Acessar meu painel</button><p class="sub" style="margin-top:14px;font-size:13px">O código aparece na tela de confirmação do pagamento. Perdeu? <a class="link-seta" href="{ZAP}?text=Perdi%20o%20c%C3%B3digo%20da%20minha%20reserva" target="_blank" rel="noopener">Fale no WhatsApp</a></p><div id="pt-res"></div></form></div>
 </main>
-<script>
-document.getElementById('pt-form').addEventListener('submit',e=>{{e.preventDefault();const f=e.target,m=f.email.value.trim().toLowerCase(),c=f.cod.value.trim().toUpperCase();
-const l=Reservas.todas().filter(r=>r.email===m&&(!c||r.codigo===c));const o=document.getElementById('pt-res');
-const esc=s=>String(s).replace(/[&<>"']/g,x=>({{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}}[x]));
-o.innerHTML=l.length?l.map(r=>'<div class="reserva"><b>'+(r.tipo==='individual'?'Vaga '+r.vaga+' · ':'')+'Estande #'+r.estande+'</b> · '+esc(r.setor)+'<br><span class="sub">'+r.codigo+' · '+({{pago:'Quitado',sinal:'Sinal pago',aguardando:'Aguardando pagamento'}}[r.status]||r.status)+' · '+brl(r.valor)+'</span></div>').join(''):'<p class="erro-geral" style="display:block;margin-top:14px">Nenhuma reserva com esse e-mail neste aparelho. Na prévia, as reservas ficam salvas no navegador em que foram feitas.</p>'}});
-</script>
-''' + foot()
+''' + foot(f'<script src="js/portal.js?v={V}"></script>')
 
 # ---------------- LEGAIS ----------------
 def legal(arq, tit, desc, corpo):

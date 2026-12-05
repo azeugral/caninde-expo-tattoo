@@ -221,12 +221,14 @@ Reservas.pronto.then(function () {
     box.innerHTML = `<div class="ok-box"><div class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <span class="etapa">${quit ? 'Reserva definitiva quitada' : 'Sinal confirmado · espaço garantido'}</span>
       <h2 style="margin-top:8px">${r.tipo === 'individual' ? `Vaga ${r.vaga} (Estande #${r.estande}) garantida!` : `Estande #${r.estande} garantido!`}</h2>
-      <p class="sub" style="margin-top:8px">${quit ? `Pedido ${r.codigo} quitado com sucesso.` : `1ª parcela do pedido ${r.codigo} confirmada. As próximas parcelas chegam no seu WhatsApp.`}</p></div>
+      <p class="sub" style="margin-top:8px">${quit ? `Pedido ${r.codigo} quitado com sucesso.` : `1ª parcela do pedido ${r.codigo} confirmada. As próximas parcelas ficam no Portal do Expositor, com o Pix de cada uma.`}</p></div>
       <div class="ok-dados"><div class="ln"><span>Expositor titular:</span><b>${esc(r.nome)}</b></div><div class="ln"><span>Espaço escolhido:</span><b>${r.tipo === 'individual' ? `Estande #${r.estande} · Vaga ${r.vaga}` : `Estande #${r.estande}`} (${r.setor})</b></div>
       <div class="ln"><span>${quit ? 'Valor pago:' : '1ª parcela paga (entrada):'}</span><b>${brl(quit ? r.total : r.entrada)}</b></div>${quit ? '' : `<div class="ln"><span>Saldo restante (30 e 60 dias):</span><b>${brl(r.valor - r.entrada)}</b></div>`}
       <div class="ln"><span>Evento:</span><b>${EXPO.local} · ${EXPO.datas}</b></div></div>
-      <p class="sub">O comprovante e as orientações de credenciamento vão para <b>${esc(r.email)}</b>. Você acompanha tudo no Portal do Expositor.</p>
-      <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap"><a class="btn btn-ouro" href="croqui.html?estande=${r.estande}">Ver no croqui</a><a class="btn btn-linha" style="color:#efe6cf" href="portal.html">Portal do Expositor</a></div>`;
+      <div class="ok-codigo"><span>Código do pedido</span><b>${esc(r.codigo)}</b><small>Guarde este código (tire um print). Com ele e o e-mail <b>${esc(r.email)}</b> você acompanha a reserva no Portal do Expositor, de qualquer aparelho.</small></div>
+      <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap"><a class="btn btn-ouro" href="croqui.html?estande=${r.estande}">Ver no croqui</a><a class="btn btn-linha" style="color:#efe6cf" href="portal.html" id="ir-portal">Portal do Expositor</a></div>`;
+    const ir = $('#ir-portal');
+    if (ir) ir.addEventListener('click', () => { try { sessionStorage.setItem('portal-dados', JSON.stringify({ email: r.email, codigo: r.codigo })) } catch (e) {} });
   }
 
   ajusta();
