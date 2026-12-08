@@ -5,13 +5,18 @@
   if (b) b.addEventListener('click', () => { nav.classList.toggle('aberto'); b.setAttribute('aria-expanded', nav.classList.contains('aberto')) });
 
   // preços onde houver data-preco
-  const precos = () => document.querySelectorAll('[data-preco]').forEach(el => {
-    const t = el.dataset.preco, p = EXPO.precos[t];
-    if (el.dataset.fmt === 'pix') el.textContent = brl(Math.round(p * (1 - EXPO.descPix)));
-    else if (el.dataset.fmt === 'parc') el.textContent = brl(Math.round(p / 3));
-    else if (el.dataset.fmt === 'cartao') el.textContent = brl(Math.round(p / EXPO.maxCartao));
-    else el.textContent = brl0(p);
-  });
+  // data-preco="completo|individual", data-setor="aberto|climatizado" (padrão: aberto, o "a partir de"), data-fmt="pix|parc|prazo"
+  const precos = () => {
+    document.querySelectorAll('[data-preco]').forEach(el => {
+      const S = EXPO.setores[el.dataset.setor || 'aberto'], p = S[el.dataset.preco], f = formas(p);
+      if (el.dataset.fmt === 'pix') el.textContent = brl0(f.pix);
+      else if (el.dataset.fmt === 'parc') el.textContent = brl(f.parcela);
+      else if (el.dataset.fmt === 'prazo') el.textContent = brl0(f.prazo);
+      else el.textContent = brl0(p);
+    });
+    document.querySelectorAll('[data-lote]').forEach(el => el.textContent = EXPO.lote);
+    document.querySelectorAll('[data-parc-ate]').forEach(el => el.textContent = dataBR(EXPO.parceladoAte));
+  };
   precos();
   if (window.Reservas && Reservas.pronto) Reservas.pronto.then(precos); // preços oficiais vêm da API
 

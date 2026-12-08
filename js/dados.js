@@ -1,5 +1,6 @@
 /* Dados da 8ª Canindé Expo Tattoo. Planta = "Mapa do Evento" oficial (post de 21/07/2026): 30 estandes de 3 x 2 m.
-   Valores do lote: CONFIRMAR com o Ralado (estão marcados no README). */
+   Tabela combinada com o Ralado (08/12/2026): área aberta 01–20 R$ 1.400, climatizada 21–31 R$ 1.800, vaga = metade.
+   Os valores oficiais (lote atual) vêm da API; estes são a cópia do 1º lote para quando ela não responde. */
 window.EXPO = {
   nome: 'Canindé Expo Tattoo',
   edicao: '8ª edição',
@@ -11,20 +12,26 @@ window.EXPO = {
   zapTxt: '(85) 99834-6964',
   ig: 'https://www.instagram.com/caninde_expotattoo2026/',
   lote: '1º lote',
-  // centavos
-  precos: { completo: 75000, individual: 40000 },
+  // centavos, por setor
+  setores: {
+    aberto: { nome: 'Área aberta', completo: 140000, individual: 70000 },
+    climatizado: { nome: 'Área climatizada', completo: 180000, individual: 90000 },
+  },
+  lotes: [{ nome: '1º lote', ate: '2027-01-31', fator: 1 }, { nome: '2º lote', ate: '2027-03-31', fator: 1.1 }, { nome: '3º lote', ate: '2027-06-27', fator: 1.2 }],
   descPix: 0.05,
-  maxCartao: 5,
+  acrescimo: 0.10,
+  parcelasPix: 4,
+  parcelado: true,
+  parceladoAte: '2027-03-09',
+  maxCartao: 4,
   medida: '3 × 2 m (6 m²)',
 };
 
 // setores do salão (cores do mapa)
 window.SETORES = {
-  entrada:  { nome: 'Perto da Entrada',    cor: '#d4a441' },
-  principal:{ nome: 'Corredor Principal',  cor: '#2f8f8a' },
-  central:  { nome: 'Ala Central',         cor: '#3d6fa8' },
-  fundo:    { nome: 'Fundo do Salão',      cor: '#7a5aa6' },
-  especial: { nome: 'Estande Especial',    cor: '#c8442f' },
+  aberto:      { nome: 'Área aberta',      cor: '#d4a441' },
+  climatizado: { nome: 'Área climatizada', cor: '#3d6fa8' },
+  especial:    { nome: 'Estande 1B',       cor: '#c8442f' },
 };
 
 // coordenadas no viewBox 0 0 640 840 (tiradas da planta oficial, 1 px da arte = 1 unidade, deslocada)
@@ -41,6 +48,8 @@ window.SETORES = {
   [['08', 639], ['09', 725], ['10', 811]].forEach(([n, x]) => L.push(R(n, x, 932, x + 82, 982, 'principal')));
   [['03', 1058], ['02', 1143], ['01', 1228]].forEach(([n, y]) => L.push(R(n, 418, y, 474, y + 80, 'entrada')));
   [['07', 1058], ['06', 1143], ['05', 1228]].forEach(([n, y]) => L.push(R(n, 553, y, 609, y + 80, 'entrada')));
+  // setor de venda pelo número: 01–20 área aberta, 21–31 climatizada; o 1B fica reservado pela organização
+  L.forEach(e => { e.setor = e.id === '1B' ? 'especial' : (parseInt(e.id, 10) <= 20 ? 'aberto' : 'climatizado') });
   window.ESTANDES = L;
 })();
 
@@ -56,8 +65,13 @@ window.Reservas = {
     if (!EXPO.api) return Promise.resolve();
     return fetch(EXPO.api, { cache: 'no-store' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json() }).then(j => {
       this.remoto = j.reservas || []; this.aberto = j.aberto !== false;
-      if (j.precos) EXPO.precos = j.precos;
+      if (j.setores) Object.keys(j.setores).forEach(k => { EXPO.setores[k] = { nome: j.setores[k].nome, completo: j.setores[k].completo, individual: j.setores[k].individual } });
+      if (j.lotes) EXPO.lotes = j.lotes;
       if (j.desc_pix != null) EXPO.descPix = j.desc_pix;
+      if (j.acrescimo != null) EXPO.acrescimo = j.acrescimo;
+      if (j.parcelas_pix) EXPO.parcelasPix = j.parcelas_pix;
+      if (j.parcelado != null) EXPO.parcelado = j.parcelado;
+      if (j.parcelado_ate) EXPO.parceladoAte = j.parcelado_ate;
       if (j.max_cartao) EXPO.maxCartao = j.max_cartao;
       if (j.lote) EXPO.lote = j.lote;
     }).catch(() => { this.offline = true; this.remoto = [] });
@@ -77,6 +91,13 @@ window.Reservas = {
   },
 };
 
+// preço de um estande (null = não está à venda) e valores de cada forma de pagamento (mesma conta do servidor)
+window.precoDe = id => { const e = ESTANDES.find(x => x.id === id); return e && EXPO.setores[e.setor] || null };
+window.formas = v => {
+  const r = c => Math.round(c / 100) * 100, prazo = r(v * (1 + EXPO.acrescimo));
+  return { pix: r(v * (1 - EXPO.descPix)), prazo, parcela: Math.round(prazo / EXPO.parcelasPix), n: EXPO.parcelasPix, cartao: prazo };
+};
+window.dataBR = d => d ? d.split('-').reverse().join('/') : '';
 window.brl = c => (c / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 window.brl0 = c => 'R$ ' + Math.round(c / 100).toLocaleString('pt-BR');
 Reservas.pronto = Reservas.carregar();

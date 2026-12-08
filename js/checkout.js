@@ -3,8 +3,7 @@ Reservas.pronto.then(function () {
   const F = document.getElementById('ck-form');
   if (!F) return;
   const qs = new URLSearchParams(location.search);
-  const P = EXPO.precos;
-  let est = ESTANDES.find(e => e.id === qs.get('estande')) ? qs.get('estande') : null;
+  let est = precoDe(qs.get('estande')) ? qs.get('estande') : null;
   if (!est) { const e = ESTANDES.slice().sort((a, b) => (parseInt(a.id) || 99) - (parseInt(b.id) || 99)).find(e => Reservas.status(e.id).s === 'livre'); est = e ? e.id : '01' }
   let tipo = qs.get('tipo') === 'individual' ? 'individual' : 'completo';
   let vaga = parseInt(qs.get('vaga')) || 1;
@@ -15,6 +14,7 @@ Reservas.pronto.then(function () {
   // trocar estande
   const sel = $('#troca');
   ESTANDES.slice().sort((a, b) => (parseInt(a.id) || 99) - (parseInt(b.id) || 99)).forEach(e => {
+    if (!precoDe(e.id)) return; // 1B: reservado pela organização
     const st = Reservas.status(e.id); const o = document.createElement('option');
     o.value = e.id; o.textContent = `Estande #${e.id} — ${SETORES[e.setor].nome} (${EXPO.medida.split(' (')[0]})${st.s === 'vendido' ? ' · vendido' : st.s === 'parcial' ? ' · 1 vaga' : ''}`;
     if (st.s === 'vendido') o.disabled = true;
@@ -40,16 +40,17 @@ Reservas.pronto.then(function () {
   F.tel.addEventListener('input', () => { if (fx.checked) return; let v = F.tel.value.replace(/\D/g, '').slice(0, 11); F.tel.value = v.length > 10 ? v.replace(/^(\d{2})(\d{5})(\d{0,4}).*/, '($1) $2-$3') : v.replace(/^(\d{2})(\d{4})(\d{0,4}).*/, '($1) $2-$3').replace(/-$/, '') });
   F.uf.addEventListener('input', () => F.uf.value = F.uf.value.replace(/[^a-z]/gi, '').toUpperCase().slice(0, 2));
 
-  function valor() { return P[tipo] }
+  function valor() { return precoDe(est)[tipo] }
+  if (!EXPO.parcelado) { const op = document.querySelector('input[name=pag][value=parcelado]'); if (op) op.closest('.pag').style.display = 'none' }
   function ajusta() {
     const st = Reservas.status(est);
     if (st.s === 'parcial' && tipo === 'completo') tipo = 'individual';
     if (tipo === 'individual' && !st.vagas.includes(vaga)) vaga = st.vagas[0] || 1;
     sel.value = est;
-    const v = valor(), pix = Math.round(v * (1 - EXPO.descPix)), e = ESTANDES.find(x => x.id === est), S = SETORES[e.setor];
+    const P = precoDe(est), v = valor(), f = formas(v), pix = f.pix, e = ESTANDES.find(x => x.id === est), S = SETORES[e.setor];
     document.querySelectorAll('.mod').forEach(b => { b.classList.toggle('on', b.dataset.t === tipo); if (b.dataset.t === 'completo') b.disabled = st.s !== 'livre' });
-    $('.mod[data-t=completo] .l1 span').textContent = brl0(Math.round(P.completo * (1 - EXPO.descPix)));
-    $('.mod[data-t=individual] .l1 span').textContent = brl0(Math.round(P.individual * (1 - EXPO.descPix)));
+    $('.mod[data-t=completo] .l1 span').textContent = brl0(P.completo);
+    $('.mod[data-t=individual] .l1 span').textContent = brl0(P.individual);
     $('#bloco-vagas').style.display = tipo === 'individual' ? '' : 'none';
     $('#bloco-vagas .lbl b').textContent = est;
     document.querySelectorAll('.vagas button').forEach(b => { b.disabled = !st.vagas.includes(+b.dataset.v); b.classList.toggle('on', +b.dataset.v === vaga) });
@@ -57,24 +58,25 @@ Reservas.pronto.then(function () {
     // pagamento
     document.querySelectorAll('.pag').forEach(l => l.classList.toggle('on', l.querySelector('input').value === pag));
     $('#t-pix').textContent = brl(pix); $('#t-pix-de').textContent = brl(v);
-    const p3 = Math.round(v / 3);
-    document.querySelectorAll('.p3').forEach(x => x.textContent = brl(p3));
-    $('#selo-3x').textContent = `3 parcelas iguais de ${brl(p3)} · sem juros`;
-    $('#selo-cartao').textContent = `Mercado Pago · até ${EXPO.maxCartao}x de ${brl(Math.round(v / EXPO.maxCartao))} sem juros`;
-    $('#t-cartao').textContent = `Até ${EXPO.maxCartao}x de ${brl(Math.round(v / EXPO.maxCartao))} sem juros`;
-    $('#t-cartao-tot').textContent = `(Total: ${brl(v)})`;
+    document.querySelectorAll('.p3').forEach(x => x.textContent = brl(f.parcela));
+    $('#selo-3x').textContent = `${f.n}x de ${brl(f.parcela)} · total ${brl(f.prazo)}`;
+    $('#selo-cartao').textContent = `Mercado Pago · à vista ou até ${EXPO.maxCartao}x`;
+    $('#t-cartao').textContent = brl(f.cartao);
+    $('#t-cartao-tot').textContent = `(à vista ou até ${EXPO.maxCartao}x de ${brl(Math.round(f.cartao / EXPO.maxCartao))})`;
     // resumo
     $('#r-tit').textContent = tipo === 'individual' ? `Vaga ${vaga} · #${est}` : `Estande #${est}`;
     $('#r-tag').textContent = S.nome;
     $('#r-of').textContent = brl(v); $('#r-sub').textContent = brl(v);
     $('#r-lote').textContent = `Valor oficial (${EXPO.lote}):`;
     const d = $('#r-desc'), tot = $('#r-tot'), tl = $('#r-tot-l');
-    if (pag === 'pix') { d.style.display = ''; d.querySelector('b').textContent = '-' + brl(v - pix); tot.textContent = brl(pix); tl.textContent = 'Total à vista:' }
-    else if (pag === 'parcelado') { d.style.display = 'none'; tot.textContent = brl(p3); tl.textContent = 'Entrada hoje (Pix):' }
-    else { d.style.display = 'none'; tot.textContent = brl(v); tl.textContent = 'Total no cartão:' }
+    const dl = $('#r-desc-l'), pct = x => Math.round(x * 100) + '%';
+    d.style.color = pag === 'pix' ? '' : '#e8dcb8';
+    if (pag === 'pix') { d.style.display = ''; dl.textContent = `Desconto Pix à vista (${pct(EXPO.descPix)}):`; d.querySelector('b').textContent = '-' + brl(v - pix); tot.textContent = brl(pix); tl.textContent = 'Total à vista:' }
+    else if (pag === 'parcelado') { d.style.display = ''; dl.textContent = `Acréscimo do parcelamento (${pct(EXPO.acrescimo)}):`; d.querySelector('b').textContent = '+' + brl(f.prazo - v); tot.textContent = brl(f.parcela); tl.textContent = 'Entrada hoje (Pix):' }
+    else { d.style.display = ''; dl.textContent = `Acréscimo do cartão (${pct(EXPO.acrescimo)}):`; d.querySelector('b').textContent = '+' + brl(f.cartao - v); tot.textContent = brl(f.cartao); tl.textContent = 'Total no cartão:' }
     $('#r-inclui').innerHTML = (tipo === 'individual' ? ['Vaga para 1 tatuador no estande ' + EXPO.medida.split(' (')[0], '1 credencial oficial de tatuador (pulseira)', 'Bancada e ponto de energia compartilhados', 'Pode se inscrever no concurso (24 categorias)'] : ['Estande inteiro de ' + EXPO.medida, '2 credenciais oficiais de tatuador (pulseiras)', 'Bancada e ponto de energia', 'Você escolhe a posição na planta']).map(t => `<li>${t}</li>`).join('');
     const btn = $('#ck-btn');
-    btn.innerHTML = (pag === 'pix' ? `Gerar Pix à vista ${tipo === 'individual' ? 'da vaga' : 'do estande'} #${est}` : pag === 'parcelado' ? `Gerar Pix da entrada · #${est}` : `Pré-reservar #${est} e pedir o link`) + ' →';
+    btn.innerHTML = (pag === 'pix' ? `Gerar Pix à vista ${tipo === 'individual' ? 'da vaga' : 'do estande'} #${est}` : pag === 'parcelado' ? `Gerar Pix da entrada · #${est}` : `Pré-reservar #${est} e pagar no cartão`) + ' →';
   }
 
   function valida() {
@@ -109,8 +111,8 @@ Reservas.pronto.then(function () {
     const r = Reservas.add({
       codigo: 'CET8-' + Math.random().toString(36).slice(2, 7).toUpperCase(), estande: est, tipo, vaga: tipo === 'individual' ? vaga : null,
       setor: SETORES[ESTANDES.find(x => x.id === est).setor].nome, nome, artistico: F.artistico.value.trim(), email: F.email.value.trim().toLowerCase(), tel: F.tel.value.trim(),
-      cidade: F.cidade.value.trim(), uf: fx.checked ? 'EX' : F.uf.value, ini, pag, valor: v, total: pag === 'pix' ? Math.round(v * (1 - EXPO.descPix)) : v,
-      entrada: pag === 'parcelado' ? Math.round(v / 3) : null, status: 'aguardando', criado: Date.now(),
+      cidade: F.cidade.value.trim(), uf: fx.checked ? 'EX' : F.uf.value, ini, pag, valor: v, total: pag === 'pix' ? formas(v).pix : formas(v).prazo,
+      entrada: pag === 'parcelado' ? formas(v).parcela : null, status: 'aguardando', criado: Date.now(),
     });
     setTimeout(() => etapa2(r), 700);
   });
@@ -146,9 +148,9 @@ Reservas.pronto.then(function () {
     if (r.pag === 'cartao' && r.api) {
       box.innerHTML = `<span class="prazo"><i></i>Pré-reserva de 48 horas garantida no croqui</span>
         <h2 style="margin-top:16px">${r.tipo === 'individual' ? `Vaga ${r.vaga} (Estande #${r.estande}) pré-reservada!` : `Estande #${r.estande} pré-reservado no seu nome!`}</h2>
-        <p class="sub">Pedido <b>${r.codigo}</b>. Seu espaço fica protegido por 48 horas enquanto você paga no cartão, em até ${EXPO.maxCartao}x, no ambiente seguro do Mercado Pago.</p>
+        <p class="sub">Pedido <b>${r.codigo}</b>. Seu espaço fica protegido por 48 horas enquanto você paga no cartão, à vista ou em até ${EXPO.maxCartao}x, no ambiente seguro do Mercado Pago.</p>
         <div class="ok-dados"><div class="ln"><span>Expositor:</span><b>${esc(r.nome)}</b></div><div class="ln"><span>Espaço selecionado:</span><b>${r.tipo === 'individual' ? `Estande #${r.estande} · Vaga ${r.vaga}` : `Estande #${r.estande}`} (${r.setor})</b></div>
-        <div class="ln"><span>Condição:</span><b>Até ${EXPO.maxCartao}x de ${brl(Math.round(r.valor / EXPO.maxCartao))}</b></div><div class="ln"><span>Total:</span><b>${brl(r.valor)}</b></div></div>
+        <div class="ln"><span>Condição:</span><b>À vista ou até ${EXPO.maxCartao}x no cartão</b></div><div class="ln"><span>Total:</span><b>${brl(r.total)}</b></div></div>
         <a class="btn-ck" style="display:block;text-align:center" href="${esc(r.link)}">Pagar no cartão com Mercado Pago →</a>
         <div class="radar" style="margin-top:18px"><span class="pulso"></span><div><b>Confirmação automática</b><p>Assim que o Mercado Pago aprovar o cartão, o espaço fica garantido no seu nome e você volta para esta página.</p></div></div>
         <p style="text-align:center;margin-top:16px"><a class="link-seta" href="croqui.html">Voltar ao croqui</a></p>`;
@@ -161,7 +163,7 @@ Reservas.pronto.then(function () {
         <h2 style="margin-top:16px">${r.tipo === 'individual' ? `Vaga ${r.vaga} (Estande #${r.estande}) pré-reservada!` : `Estande #${r.estande} pré-reservado no seu nome!`}</h2>
         <p class="sub">Pedido <b>${r.codigo}</b> gerado. Seu espaço fica protegido por 48 horas para o envio do link oficial de pagamento no cartão.</p>
         <div class="ok-dados"><div class="ln"><span>Expositor:</span><b>${esc(r.nome)}</b></div><div class="ln"><span>Espaço selecionado:</span><b>${r.tipo === 'individual' ? `Estande #${r.estande} · Vaga ${r.vaga}` : `Estande #${r.estande}`} (${r.setor})</b></div>
-        <div class="ln"><span>Condição:</span><b>Até ${EXPO.maxCartao}x de ${brl(Math.round(r.valor / EXPO.maxCartao))} sem juros</b></div><div class="ln"><span>Prazo da vaga:</span><b>48 horas no croqui</b></div><div class="ln"><span>Ambiente de pagamento:</span><b>Link seguro Mercado Pago</b></div></div>
+        <div class="ln"><span>Condição:</span><b>À vista ou até ${EXPO.maxCartao}x · total ${brl(r.total)}</b></div><div class="ln"><span>Prazo da vaga:</span><b>48 horas no croqui</b></div><div class="ln"><span>Ambiente de pagamento:</span><b>Link seguro Mercado Pago</b></div></div>
         <p class="lbl" style="margin-bottom:10px">Próximo passo: pedir o link no WhatsApp da organização</p>
         <a class="btn-ck" style="display:block;text-align:center" target="_blank" rel="noopener" href="https://wa.me/${EXPO.zap}?text=${encodeURIComponent(msg)}">Receber link no WhatsApp ${EXPO.zapTxt}</a>
         <p style="text-align:center;margin-top:16px"><a class="link-seta" href="croqui.html">Voltar ao croqui</a></p>`;
@@ -174,9 +176,9 @@ Reservas.pronto.then(function () {
       <h2 style="margin-top:16px">Pague com Pix para confirmar ${esp}</h2>
       <p class="sub">Código do pedido: <b>${r.codigo}</b> · espaço reservado por 24h aguardando a confirmação do banco</p>
       <div class="pix-box"><div class="qr" id="qr"></div><div>
-        <span class="lbl">${r.pag === 'parcelado' ? 'Opção 2 · 1ª parcela / entrada no Pix (até 24h)' : 'Opção 1 · valor total com 5% de desconto no Pix'}</span>
+        <span class="lbl">${r.pag === 'parcelado' ? 'Opção 2 · 1ª parcela / entrada no Pix (até 24h)' : `Opção 1 · valor total com ${Math.round(EXPO.descPix * 100)}% de desconto no Pix`}</span>
         <div class="val">${brl(cobrar)}</div>
-        <p class="sub">${r.pag === 'parcelado' ? `Pagando esta entrada em até 24h, seu espaço fica travado no mapa. As 2 parcelas de ${brl(Math.round(r.valor / 3))} vencem em 30 e 60 dias, também no Pix.` : 'Pagamento único à vista, com o desconto do Pix já aplicado.'}</p>
+        <p class="sub">${r.pag === 'parcelado' ? `Pagando esta entrada em até 24h, seu espaço fica travado no mapa. As outras ${EXPO.parcelasPix - 1} parcelas de ${brl(r.entrada)} vencem uma por mês, também no Pix, e ficam no Portal do Expositor.` : 'Pagamento único à vista, com o desconto do Pix já aplicado.'}</p>
         <textarea readonly id="cc">${payload}</textarea>
         <button class="btn btn-ouro btn-sm" id="copiar" type="button">Copiar código Pix</button></div></div>
       <div class="radar"><span class="pulso"></span><div><b>Radar bancário ativo · verificação automática a cada 3s</b><p>Assim que você fizer o Pix no seu banco, o sistema reconhece o crédito e libera o seu espaço. Não precisa mandar comprovante.</p></div></div>
@@ -223,7 +225,7 @@ Reservas.pronto.then(function () {
       <h2 style="margin-top:8px">${r.tipo === 'individual' ? `Vaga ${r.vaga} (Estande #${r.estande}) garantida!` : `Estande #${r.estande} garantido!`}</h2>
       <p class="sub" style="margin-top:8px">${quit ? `Pedido ${r.codigo} quitado com sucesso.` : `1ª parcela do pedido ${r.codigo} confirmada. As próximas parcelas ficam no Portal do Expositor, com o Pix de cada uma.`}</p></div>
       <div class="ok-dados"><div class="ln"><span>Expositor titular:</span><b>${esc(r.nome)}</b></div><div class="ln"><span>Espaço escolhido:</span><b>${r.tipo === 'individual' ? `Estande #${r.estande} · Vaga ${r.vaga}` : `Estande #${r.estande}`} (${r.setor})</b></div>
-      <div class="ln"><span>${quit ? 'Valor pago:' : '1ª parcela paga (entrada):'}</span><b>${brl(quit ? r.total : r.entrada)}</b></div>${quit ? '' : `<div class="ln"><span>Saldo restante (30 e 60 dias):</span><b>${brl(r.valor - r.entrada)}</b></div>`}
+      <div class="ln"><span>${quit ? 'Valor pago:' : '1ª parcela paga (entrada):'}</span><b>${brl(quit ? r.total : r.entrada)}</b></div>${quit ? '' : `<div class="ln"><span>Saldo restante (${EXPO.parcelasPix - 1} parcelas mensais no Pix):</span><b>${brl(r.total - r.entrada)}</b></div>`}
       <div class="ln"><span>Evento:</span><b>${EXPO.local} · ${EXPO.datas}</b></div></div>
       <div class="ok-codigo"><span>Código do pedido</span><b>${esc(r.codigo)}</b><small>Guarde este código (tire um print). Com ele e o e-mail <b>${esc(r.email)}</b> você acompanha a reserva no Portal do Expositor, de qualquer aparelho.</small></div>
       <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap"><a class="btn btn-ouro" href="croqui.html?estande=${r.estande}">Ver no croqui</a><a class="btn btn-linha" style="color:#efe6cf" href="portal.html" id="ir-portal">Portal do Expositor</a></div>`;

@@ -48,10 +48,10 @@ Reservas.pronto.then(function () {
       if (st.s === 'vendido') { fill = '#2a2a2e'; stroke = '#ef4444' }
       el('rect', { x: e.x, y: e.y, width: e.w, height: e.h, rx: 3, fill, stroke, 'stroke-width': 1.6 }, g);
       const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
-      const cor = st.s === 'livre' ? (e.setor === 'entrada' ? '#1b1207' : '#fff') : '#f3ead2';
+      const cor = st.s === 'livre' ? (e.setor === 'aberto' ? '#1b1207' : '#fff') : '#f3ead2';
       tx(g, cx, cy + (st.s === 'livre' ? 6 : 1), 17, e.id, { fill: cor, 'font-family': 'Cinzel, serif', 'font-weight': 700 });
       if (st.s === 'parcial') tx(g, cx, cy + 15, 8.5, '1 vaga', { fill: '#a5f3fc', 'font-weight': 700 });
-      if (st.s === 'vendido') { const r = st.r[st.r.length - 1]; tx(g, cx, cy + 15, 8, (r.uf || 'CE') + ' · ' + (r.ini || ''), { fill: '#fca5a5', 'font-weight': 700 }) }
+      if (st.s === 'vendido') tx(g, cx, cy + 15, 8, e.setor === 'especial' ? 'reservado' : 'vendido', { fill: '#fca5a5', 'font-weight': 700 });
       g.addEventListener('click', () => escolhe(e.id));
       g.addEventListener('keydown', ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); escolhe(e.id) } });
     });
@@ -66,7 +66,7 @@ Reservas.pronto.then(function () {
       const b = document.createElement('button');
       b.className = 'gstd' + (st.s === 'vendido' ? ' vendido' : '') + (sel === e.id ? ' sel' : '');
       b.dataset.id = e.id;
-      b.innerHTML = `<b style="color:${S.cor}">#${e.id}</b><small>${S.nome}</small><small class="${st.s === 'livre' ? 'st-livre' : st.s === 'parcial' ? 'st-parcial' : 'st-vendido'}">${st.s === 'livre' ? 'Disponível' : st.s === 'parcial' ? '1 vaga livre' : 'Vendido'}</small>`;
+      b.innerHTML = `<b style="color:${S.cor}">#${e.id}</b><small>${S.nome}</small><small class="${st.s === 'livre' ? 'st-livre' : st.s === 'parcial' ? 'st-parcial' : 'st-vendido'}">${st.s === 'livre' ? 'Disponível' : st.s === 'parcial' ? '1 vaga livre' : e.setor === 'especial' ? 'Reservado' : 'Vendido'}</small>`;
       b.addEventListener('click', () => escolhe(e.id));
       grade.appendChild(b);
     });
@@ -87,19 +87,20 @@ Reservas.pronto.then(function () {
   function escolhe(id) {
     sel = id; aplicaFiltro();
     const e = ESTANDES.find(x => x.id === id), S = SETORES[e.setor], st = Reservas.status(id);
-    const P = EXPO.precos;
-    const stTxt = st.s === 'livre' ? '<span class="status st-livre"><i></i>Disponível</span>' : st.s === 'parcial' ? '<span class="status st-parcial"><i></i>1 vaga livre neste estande</span>' : '<span class="status st-vendido"><i></i>Vendido</span>';
+    const P = precoDe(id);
+    const stTxt = st.s === 'livre' ? '<span class="status st-livre"><i></i>Disponível</span>' : st.s === 'parcial' ? '<span class="status st-parcial"><i></i>1 vaga livre neste estande</span>' : `<span class="status st-vendido"><i></i>${e.setor === 'especial' ? 'Reservado pela organização' : 'Vendido'}</span>`;
+    const cond = v => { const f = formas(v); return `Pix ${brl0(f.pix)}${EXPO.parcelado ? ` ou entrada + ${f.n - 1} de ${brl(f.parcela)}` : ''}` };
     const ind = st.s === 'vendido' ? '' : `<a class="opc quente" href="checkout.html?estande=${id}&tipo=individual&vaga=${st.vagas[0]}">
         <span class="l1"><b>VAGA INDIVIDUAL</b><span class="pr">${brl0(P.individual)}</span></span>
         <p>Seu lugar para tatuar, dividindo o estande com outro artista. 1 credencial de tatuador.</p>
-        <span class="pix">Pix ${brl(Math.round(P.individual * (1 - EXPO.descPix)))} ou 3x ${brl(Math.round(P.individual / 3))} · Continuar →</span></a>`;
+        <span class="pix">${cond(P.individual)} · Continuar →</span></a>`;
     const comp = st.s === 'livre' ? `<a class="opc" href="checkout.html?estande=${id}&tipo=completo">
         <span class="l1"><b>ESTANDE COMPLETO</b><span class="pr">${brl0(P.completo)}</span></span>
         <p>O estande inteiro para você ou seu estúdio. 2 credenciais de tatuador.</p>
-        <span class="pix">Pix ${brl(Math.round(P.completo * (1 - EXPO.descPix)))} ou 3x ${brl(Math.round(P.completo / 3))} · Continuar →</span></a>` :
-      `<button class="opc" disabled><span class="l1"><b>ESTANDE COMPLETO</b><span class="pr">${brl0(P.completo)}</span></span><p>${st.s === 'parcial' ? 'Já tem uma vaga vendida neste estande.' : 'Este estande já foi vendido.'}</p></button>`;
+        <span class="pix">${cond(P.completo)} · Continuar →</span></a>` :
+      `<button class="opc" disabled><span class="l1"><b>ESTANDE COMPLETO</b><span class="pr">${P ? brl0(P.completo) : ''}</span></span><p>${st.s === 'parcial' ? 'Já tem uma vaga vendida neste estande.' : 'Este estande já foi vendido.'}</p></button>`;
     det.innerHTML = `<div class="det"><span class="tag">${S.nome}</span><h3>ESTANDE #${id}</h3>${stTxt}
-      <p class="med">${EXPO.medida} · estande modular para 2 tatuadores</p>
+      <p class="med">${EXPO.medida} · estande modular para 2 tatuadores${e.setor === 'climatizado' ? ' · área climatizada' : e.setor === 'aberto' ? ' · área aberta, sem climatização' : ''}</p>
       ${st.s === 'vendido' ? `<p class="med">Escolha outro estande no mapa. Os disponíveis aparecem coloridos.</p><button class="btn btn-ouro btn-sm btn-bloco" id="prox">Ver próximo disponível</button>` : `<h4>Como você quer participar?</h4>${ind}${comp}`}</div>`;
     const px = det.querySelector('#prox'); if (px) px.addEventListener('click', proximo);
     if (window.innerWidth < 1000) det.scrollIntoView({ behavior: 'smooth', block: 'start' });

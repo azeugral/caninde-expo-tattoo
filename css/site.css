@@ -405,7 +405,7 @@ h1,h2,h3,h4{font-family:var(--f-disp);font-weight:700;line-height:1.02;letter-sp
 .pag .tot{margin:10px 0 0 29px;font-size:13.5px;color:#cfc8b6}
 .pag .tot b{font-family:var(--f-disp);color:var(--verde);font-size:19px;margin:0 6px}
 .pag .tot s{color:#7d8784;font-size:12.5px}
-.parcelas{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:rgba(0,0,0,.25);border-radius:8px;padding:10px 12px;margin:12px 0 0 29px}
+.parcelas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;background:rgba(0,0,0,.25);border-radius:8px;padding:10px 12px;margin:12px 0 0 29px}
 .parcelas small{display:block;font-size:11px;text-transform:uppercase;color:#a9b3b5;letter-spacing:.04em}
 .parcelas b{font-family:var(--f-disp);font-size:15px;color:#f3ead2}
 .parcelas div:first-child b{color:var(--ouro-cl)}
@@ -438,7 +438,7 @@ h1,h2,h3,h4{font-family:var(--f-disp);font-weight:700;line-height:1.02;letter-sp
 .inclui li::before{content:"✓";position:absolute;left:0;color:var(--ouro);font-weight:800}
 .resumo .btn-mapa{display:block;text-align:center;border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:11px;font-size:14px;font-weight:700;color:#e6dfcc;margin-top:18px;background:rgba(255,255,255,.03)}
 @media(max-width:980px){.ck{grid-template-columns:minmax(0,1fr)}.resumo{position:static;order:-1}}
-@media(max-width:560px){.ck .painel{padding:22px 18px}.modal2,.campos{grid-template-columns:minmax(0,1fr)}.parcelas{grid-template-columns:minmax(0,1fr);margin-left:0}.pag .d,.pag .tot,.bandeiras{margin-left:0}}
+@media(max-width:560px){.ck .painel{padding:22px 18px}.modal2,.campos{grid-template-columns:minmax(0,1fr)}.parcelas{grid-template-columns:repeat(2,minmax(0,1fr));margin-left:0}.pag .d,.pag .tot,.bandeiras{margin-left:0}}
 
 /* etapa 2 */
 .prazo{display:inline-flex;align-items:center;gap:8px;background:rgba(212,164,65,.12);border:1px solid rgba(212,164,65,.5);color:var(--ouro-cl);border-radius:999px;padding:6px 14px;font-size:13px;font-weight:700}
@@ -575,3 +575,4 @@ h1,h2,h3,h4{font-family:var(--f-disp);font-weight:700;line-height:1.02;letter-sp
 .ok-codigo span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#b8ad93}
 .ok-codigo>b{display:block;font-size:26px;letter-spacing:.06em;color:var(--ouro-cl);margin:4px 0 6px}
 .ok-codigo small{display:block;color:#cfc4aa;font-size:13px;line-height:1.5}
+.jurados:has(> .jurado:only-child){grid-template-columns:minmax(0,300px);justify-content:center;text-align:center}

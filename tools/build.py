@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '11'  # versão dos assets (cache)
+V = '14'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -13,7 +13,7 @@ I = {
  'pin': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
  'mais': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>',
 }
-NAV = [('expositores.html', 'Expositores'), ('croqui.html', 'Croqui'), ('concurso.html', 'Concurso'), ('historia.html', 'História'), ('loja.html', 'Loja'), ('contato.html', 'Contato')]
+NAV = [('expositores.html', 'Expositores'), ('croqui.html', 'Croqui'), ('concurso.html', 'Concurso'), ('historia.html', 'História'), ('contato.html', 'Contato')]
 
 
 def head(titulo, desc, pag):
@@ -37,7 +37,7 @@ def head(titulo, desc, pag):
 <link rel="stylesheet" href="css/site.css?v={V}">
 </head>
 <body>
-<div class="topo"><div class="wrap"><span><b>1º lote aberto</b> · Vaga individual <span data-preco="individual"></span> · Estande completo <span data-preco="completo"></span></span>
+<div class="topo"><div class="wrap"><span><b><span data-lote>1º lote</span> aberto</b> · Estande completo a partir de <span data-preco="completo"></span> · Vaga individual a partir de <span data-preco="individual"></span></span>
 <span class="redes"><a href="{IG}" target="_blank" rel="noopener" aria-label="Instagram">{I['ig']}</a><a href="{ZAP}" target="_blank" rel="noopener" aria-label="WhatsApp">{I['zap']}</a></span></div></div>
 <header class="nav"><div class="wrap">
 <a class="marca" href="index.html" aria-label="Canindé Expo Tattoo, início"><img class="selo" src="img/selo.webp" alt="" width="52" height="52"><img class="lg" src="img/logo-expo-sm.webp" alt="Expo Tattoo Canindé" width="635" height="233"></a>
@@ -54,7 +54,7 @@ def foot(scripts=''):
 <div><a class="marca" href="index.html"><img class="selo" src="img/selo.webp" alt="" width="52" height="52"><img class="lg" src="img/logo-expo-sm.webp" alt="Expo Tattoo Canindé" width="635" height="233"></a>
 <p>8ª edição · 26 e 27 de junho de 2027<br>Jardineira Park Hotel · BR-020, Km 305, Jubaia · Canindé-CE</p>
 <p>Realização: <a class="realiz" href="https://azeugral.github.io/ralado-tattoo/" target="_blank" rel="noopener">Ralado Tattoo Studio</a> · Av. Presidente Geisel, 1953 · Canindé-CE</p></div>
-<div><h5>Navegação</h5><ul><li><a href="expositores.html">Expositores e croqui</a></li><li><a href="concurso.html">Concurso de tatuagem</a></li><li><a href="historia.html">História (desde 2017)</a></li><li><a href="loja.html">Loja oficial e ingressos</a></li><li><a href="contato.html">Contato e imprensa</a></li><li><a href="portal.html">Portal do Expositor</a></li></ul></div>
+<div><h5>Navegação</h5><ul><li><a href="expositores.html">Expositores e croqui</a></li><li><a href="concurso.html">Concurso de tatuagem</a></li><li><a href="historia.html">História (desde 2017)</a></li><li><a href="contato.html">Contato e imprensa</a></li><li><a href="portal.html">Portal do Expositor</a></li></ul></div>
 <div><h5>Fale com a gente</h5><ul><li><a href="{ZAP}" target="_blank" rel="noopener">{I['zap']}WhatsApp (85) 99834-6964</a></li><li><a href="{IG}" target="_blank" rel="noopener">{I['ig']}@caninde_expotattoo2026</a></li><li><a href="https://www.instagram.com/ralado_tattoo/" target="_blank" rel="noopener">{I['ig']}@ralado_tattoo</a></li><li><a href="https://azeugral.github.io/ralado-tattoo/" target="_blank" rel="noopener">{I['pin']}Ralado Tattoo Studio</a></li><li><a href="contato.html">{I['pin']}Como chegar</a></li></ul></div>
 <div><h5>Legal</h5><ul><li><a href="contrato.html">Contrato do Expositor</a></li><li><a href="privacidade.html">Política de Privacidade</a></li><li><a href="termos.html">Termos de Uso</a></li><li><a href="#" onclick="localStorage.removeItem('cet8-cookie');location.reload();return false">Preferências de cookies</a></li></ul></div>
 </div><div class="base"><div class="wrap"><span>© 2027 Canindé Expo Tattoo · 8ª edição</span><span>Feito na terra de São Francisco · Canindé, CE</span></div></div></footer>
@@ -85,8 +85,8 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 <p class="script">8ª edição, desde 2017.</p>
 <p class="lead">Dois dias no Jardineira Park Hotel, em Canindé-CE: 30 estandes, concurso com 24 categorias julgadas ao vivo e troféus para 1º, 2º e 3º lugar.</p>
 <div class="hero-acoes"><a class="btn btn-ouro" href="croqui.html">Escolher no croqui →</a>
-<span class="caixa-preco"><small>Vaga individual</small><b data-preco="individual"></b></span>
-<span class="caixa-preco"><small>Estande completo</small><b data-preco="completo"></b></span></div>
+<span class="caixa-preco"><small>Vaga a partir de</small><b data-preco="individual"></b></span>
+<span class="caixa-preco"><small>Estande a partir de</small><b data-preco="completo"></b></span></div>
 </div>
 <div class="hero-cartaz rev"><span class="fita">1º lote aberto</span><div class="quadro"><img src="img/cartaz.webp" alt="Cartaz oficial da Expo Tattoo Canindé: São Francisco com a águia, o leão e o lobo" width="1160" height="1440" fetchpriority="high"><div class="placa"><b>26 E 27 DE JUNHO · 2027</b><span>JARDINEIRA PARK · CANINDÉ-CE</span></div></div></div>
 </div></section>
@@ -107,23 +107,20 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 </div></section>
 
 <section class="papel sec grao"><div class="wrap">
-<div class="cab c"><span class="rot">Quem julga</span><h2 class="h2" style="margin-top:12px">O corpo de jurados</h2><p>Na 8ª edição, o primeiro nome confirmado é o de Felipe Freitas. Os próximos saem no Instagram da expo.</p></div>
+<div class="cab c"><span class="rot">Quem julga</span><h2 class="h2" style="margin-top:12px">O corpo de jurados</h2><p>O jurado confirmado da 8ª edição é Felipe Freitas.</p></div>
 <div class="jurados">
 <div class="jurado rev"><figure><img src="img/jurados/felipe-freitas.webp" alt="Felipe Freitas, jurado da 8ª edição" loading="lazy" width="800" height="1000"></figure><h3>Felipe Freitas</h3><p>Japonês · Taubaté, SP</p><span class="ed">8ª edição</span></div>
-<div class="jurado rev"><figure><img src="img/jurados/atila.webp" alt="Átila da Costa, jurado da 7ª edição" loading="lazy" width="800" height="800"></figure><h3>Átila da Costa</h3><p>Custom lettering · Fortaleza, CE</p><span class="ed">7ª edição</span></div>
-<div class="jurado rev"><figure><img src="img/jurados/bruno-moraes.webp" alt="Bruno Moraes, jurado da 7ª edição" loading="lazy" width="800" height="800"></figure><h3>Bruno Moraes</h3><p>Realismo preto e cinza · Fortaleza, CE</p><span class="ed">7ª edição</span></div>
-<div class="jurado rev"><figure><img src="img/jurados/carlos-maciel.webp" alt="Carlos Maciel, jurado da 7ª edição" loading="lazy" width="800" height="800"></figure><h3>Carlos Maciel</h3><p>Maori, preto e cinza, oriental · Teresina, PI</p><span class="ed">7ª edição</span></div>
 </div></div></section>
 
 <section class="papel raios sec grao" style="border-top:2px solid #2a1d0a"><div class="wrap">
-<div class="cab"><span class="rot">1º lote</span><h2 class="h2" style="margin-top:12px">Escolha como você quer tatuar em Canindé</h2><p>O estande tem 3 × 2 m e foi pensado para 2 tatuadores trabalharem com conforto nos dois dias. Você fica com ele inteiro ou com uma das vagas.</p></div>
+<div class="cab"><span class="rot" data-lote>1º lote</span><h2 class="h2" style="margin-top:12px">Escolha como você quer tatuar em Canindé</h2><p>O estande tem 3 × 2 m e é para 2 tatuadores. Você fica com ele inteiro ou com uma das vagas. Os estandes 01 a 20 ficam na área aberta e os 21 a 31, na área climatizada.</p></div>
 <div class="planos">
-<article class="plano rev"><span class="rot">Vaga individual · tatuador solo</span><div class="valor" data-preco="individual"></div>
-<p class="cond">Pix <span data-preco="individual" data-fmt="pix"></span> · ou 3x <span data-preco="individual" data-fmt="parc"></span> sem juros · ou até 5x no cartão</p>
+<article class="plano rev"><span class="rot">Vaga individual · tatuador solo</span><div class="valor"><small style="font-size:.4em;display:block;opacity:.7">a partir de</small><span data-preco="individual"></span></div>
+<p class="cond">Área aberta <span data-preco="individual"></span> · climatizada <span data-preco="individual" data-setor="climatizado"></span><br>Pix à vista com 5% de desconto · entrada + 3 no Pix · ou até 4x no cartão</p>
 <ul><li>1 credencial oficial de tatuador</li><li>Metade do estande 3 × 2 m, dividido com outro artista</li><li>Bancada e ponto de energia compartilhados</li><li>Inscrição no concurso liberada</li></ul>
 <a class="btn btn-ouro btn-bloco" href="croqui.html">Escolher minha vaga</a></article>
-<article class="plano escuro rev"><span class="rot">Estande completo · 3 × 2 m</span><div class="valor" data-preco="completo"></div>
-<p class="cond">Pix <span data-preco="completo" data-fmt="pix"></span> · ou 3x <span data-preco="completo" data-fmt="parc"></span> sem juros · ou até 5x no cartão</p>
+<article class="plano escuro rev"><span class="rot">Estande completo · 3 × 2 m</span><div class="valor"><small style="font-size:.4em;display:block;opacity:.7">a partir de</small><span data-preco="completo"></span></div>
+<p class="cond">Área aberta <span data-preco="completo"></span> · climatizada <span data-preco="completo" data-setor="climatizado"></span><br>Pix à vista com 5% de desconto · entrada + 3 no Pix · ou até 4x no cartão</p>
 <ul><li>2 credenciais oficiais de tatuador</li><li>O estande inteiro para você ou seu estúdio</li><li>Bancada e ponto de energia</li><li>Você escolhe a posição na planta</li></ul>
 <a class="btn btn-papel btn-bloco" href="croqui.html">Escolher meu estande</a></article>
 </div></div></section>
@@ -166,7 +163,7 @@ def croqui_bloco(primeiro=True):
 <div class="painel mapa-box"><div class="topo-mapa"><span class="rot"><i></i>Jardineira Park · {30} estandes <span class="muted" style="letter-spacing:0;text-transform:none">| 3 × 2 m cada</span></span><div class="zoom"><button data-z="0">Ver planta toda</button><button data-z="-">−</button><span class="z">100%</span><button data-z="+">+</button></div></div>
 <p class="dica">Toque em qualquer estande para ver os detalhes e reservar.</p>
 <div class="mapa-scroll"></div><div class="grade-std" id="grade" style="display:none"></div></div>
-<aside class="lado"><div class="painel" id="detalhe"><div class="det-vazio"><h3>SELECIONE UM ESTANDE</h3><p>Toque em qualquer estande do mapa ou escolha um número na grade para ver o setor, a medida e reservar no 1º lote.</p>{'<button class="btn btn-linha btn-sm" style="color:#efe6cf" id="primeiro">Ver primeiro estande disponível</button>' if primeiro else ''}</div></div>
+<aside class="lado"><div class="painel" id="detalhe"><div class="det-vazio"><h3>SELECIONE UM ESTANDE</h3><p>Toque em qualquer estande do mapa ou escolha um número na grade para ver o setor, a medida e reservar.</p>{'<button class="btn btn-linha btn-sm" style="color:#efe6cf" id="primeiro">Ver primeiro estande disponível</button>' if primeiro else ''}</div></div>
 <div class="painel legenda" id="legenda"></div></aside>
 </div>'''
 
@@ -174,8 +171,10 @@ FAQ_EXP = [
  ('Qual o tamanho e a estrutura de cada estande?', 'Cada estande tem 3 × 2 m e foi planejado para 2 tatuadores trabalharem com conforto durante os dois dias. A montagem final (bancada, ponto de energia e identificação) é passada no manual do expositor depois da reserva.'),
  ('Quantas credenciais vêm com o estande?', 'O estande completo dá 2 credenciais oficiais de tatuador. A vaga individual dá 1 credencial. A credencial e a pulseira são obrigatórias para concorrer no concurso.'),
  ('Posso dividir o estande com outro tatuador?', 'Sim. É exatamente a vaga individual: você compra a Vaga 1 ou a Vaga 2 de um estande e o mapa mostra quando ainda sobra uma vaga.'),
- ('Como funciona o pagamento?', 'Três jeitos: Pix à vista com 5% de desconto; entrada no Pix + 2 parcelas (30 e 60 dias) sem juros; ou cartão em até 5x sem juros pelo link seguro do Mercado Pago, enviado no WhatsApp.'),
- ('Por quanto tempo o estande fica reservado?', 'Ao gerar o Pix, o espaço fica travado no croqui por 24 horas. No cartão, a pré-reserva vale 48 horas enquanto a organização envia o link.'),
+ ('Qual a diferença entre área aberta e climatizada?', 'Os estandes 01 a 20 ficam na área aberta, sem climatização: estande completo R$ 1.400 e vaga R$ 700 no 1º lote. Os estandes 21 a 31 ficam na área climatizada: estande completo R$ 1.800 e vaga R$ 900 no 1º lote.'),
+ ('Como funciona o pagamento?', 'Três jeitos: Pix à vista com 5% de desconto; entrada no Pix + 3 parcelas mensais no Pix (valor com 10% de acréscimo, disponível até <span data-parc-ate>09/03/2027</span>, para tudo estar quitado antes do evento); ou cartão de crédito à vista ou em até 4x no Mercado Pago (valor com 10% de acréscimo).'),
+ ('Como funcionam os lotes?', 'São 3 lotes: o 1º vai até 31/01/2027, o 2º (10% a mais) até 31/03/2027 e o 3º (20% a mais) até o evento. O valor é o do lote no dia da reserva.'),
+ ('Por quanto tempo o estande fica reservado?', 'Ao gerar o Pix, o espaço fica travado no croqui por 24 horas. No cartão, a pré-reserva vale 48 horas para você concluir o pagamento no Mercado Pago.'),
  ('Preciso mandar comprovante do Pix?', 'Não. A confirmação do banco é automática e o estande passa para vendido no mapa assim que o crédito cai.'),
  ('O evento mudou de data?', 'Sim. A 8ª edição foi transferida para 26 e 27 de junho de 2027. Quem já tinha confirmado presença continua confirmado.'),
  ('Onde fica e onde me hospedo?', 'No Jardineira Park Hotel, BR-020, Km 305, Jubaia, Canindé-CE. O próprio hotel tem suítes, chalés, parque aquático e restaurante.'),
@@ -185,12 +184,12 @@ PAGES['croqui.html'] = head('Croqui oficial dos 30 estandes · Canindé Expo Tat
 <main class="noite">
 <section class="pg-cab"><div class="wrap"><span class="chip"><i></i>Jardineira Park Hotel · Canindé-CE</span>
 <h1>Croqui oficial dos <em>30 estandes</em></h1>
-<p>Explore a planta do salão, toque no estande para ver o setor e a medida e avance para a reserva no 1º lote (estande completo <span data-preco="completo"></span> ou vaga individual <span data-preco="individual"></span>). Estandes sujeitos à disponibilidade no croqui.</p>
-<div class="acoes"><a class="btn btn-ouro" href="#mapa">Escolher estande no croqui</a><a class="btn btn-linha" href="#faq">Ver condições do 1º lote</a></div></div></section>
+<p>Explore a planta do salão, toque no estande para ver o setor e a medida e avance para a reserva no <span data-lote>1º lote</span> (estande completo a partir de <span data-preco="completo"></span>, vaga individual a partir de <span data-preco="individual"></span>). Estandes sujeitos à disponibilidade no croqui.</p>
+<div class="acoes"><a class="btn btn-ouro" href="#mapa">Escolher estande no croqui</a><a class="btn btn-linha" href="#faq">Ver condições e lotes</a></div></div></section>
 <section class="wrap" id="mapa" style="scroll-margin-top:100px">{croqui_bloco()}</section>
 <section class="wrap" style="padding-top:40px"><div class="painel"><h3 class="h3 ouro-txt" style="margin-bottom:18px">Estrutura e medidas do salão</h3><div class="estrutura">
 <article><h4>30 estandes de 3 × 2 m</h4><p>Módulos pensados para 2 tatuadores. Configuração final de montagem, energia e identificação no manual do expositor.</p></article>
-<article><h4>Corredores livres</h4><p>Corredor principal junto à entrada, corredor central entre as alas e corredor do fundo, para o público circular por todos os estandes.</p></article>
+<article><h4>Área aberta e climatizada</h4><p>Estandes 01 a 20 na área aberta, sem climatização. Estandes 21 a 31 na área climatizada. O 1B é da organização.</p></article>
 <article><h4>Evento dentro do hotel</h4><p>Jardineira Park Hotel: suítes, chalés, parque aquático e restaurante no mesmo endereço do evento.</p></article></div></div></section>
 <section class="wrap tour" style="padding-top:40px"><div class="painel">
 <div style="display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end"><div><span class="chip" style="display:inline-block;border:1px solid rgba(212,164,65,.5);border-radius:999px;padding:4px 12px;font-family:var(--f-cond);font-size:12px;letter-spacing:.1em;color:var(--ouro)">TOUR VISUAL</span><h2 class="h3" style="font-size:26px;margin-top:12px;color:#f3ead2">Conheça o Jardineira Park por dentro</h2><p class="muted" style="font-size:14px;max-width:460px;margin-top:6px">O lugar da 8ª edição, do alto até o palco do concurso.</p></div>
@@ -222,8 +221,8 @@ PAGES['expositores.html'] = head('Expositores · escolha seu lugar no croqui · 
 <section class="wrap" style="padding-top:64px"><div class="cab"><span class="rot">8ª edição</span><h2 class="h2" style="margin-top:10px;color:#f3ead2">Artistas confirmados</h2><p class="muted">Anunciados pela organização no Instagram. A lista cresce até junho.</p></div>
 <div class="artistas">{''.join(f'<div class="artista rev"><figure><img src="img/artistas/{f}.webp" alt="Cartaz de artista confirmado: {n}" loading="lazy" width="720" height="900"></figure><b>{n}</b><small>{c}</small></div>' for f, n, c in ART)}</div></section>
 <section class="wrap" style="padding:64px 24px 96px"><div class="painel" style="padding:34px"><span class="rot">Informações para o expositor</span><h2 class="h3" style="font-size:26px;margin:10px 0 18px;color:#f3ead2">Lotes, passo a passo e garantias</h2>{faq([
- ('Tabela do 1º lote', 'Vaga individual: <b data-preco="individual"></b>. Estande completo: <b data-preco="completo"></b>. No Pix à vista, 5% de desconto. Os próximos lotes sobem de valor.'),
- ('Passo a passo da reserva e garantia contratual', 'Você escolhe o estande no croqui, preenche os dados do expositor titular e aceita o Contrato do Expositor. No Pix, o espaço fica travado por 24h até a confirmação do banco; depois disso, ele aparece como vendido no mapa e o comprovante vai para o seu e-mail.'),
+ ('Tabela de valores e lotes', '<b>1º lote (até 31/01/2027):</b> área aberta, estande R$ 1.400 e vaga R$ 700; área climatizada, estande R$ 1.800 e vaga R$ 900.<br><b>2º lote (até 31/03/2027):</b> área aberta R$ 1.540 / R$ 770; climatizada R$ 1.980 / R$ 990.<br><b>3º lote (até o evento):</b> área aberta R$ 1.680 / R$ 840; climatizada R$ 2.160 / R$ 1.080.<br>Pix à vista com 5% de desconto. Entrada + 3 no Pix e cartão em até 4x com 10% de acréscimo.'),
+ ('Passo a passo da reserva e garantia contratual', 'Você escolhe o estande no croqui, preenche os dados do expositor titular e aceita o Contrato do Expositor. No Pix, o espaço fica travado por 24h até a confirmação do banco; depois disso, ele aparece como vendido no mapa e você recebe o código do pedido para acompanhar tudo no Portal do Expositor.'),
  ('Estrutura do estande e credenciamento', 'Estande de 3 × 2 m, com bancada e ponto de energia. O credenciamento é feito no evento com documento e pulseira.'),
  ('Perguntas frequentes', 'Veja todas na página do <a class="link-seta" href="croqui.html#faq">croqui</a>.'),
 ])}</div></section>
@@ -264,56 +263,12 @@ PAGES['historia.html'] = head('História da Canindé Expo Tattoo · desde 2017',
 </main>
 ''' + foot()
 
-# ---------------- LOJA ----------------
-PROD = [
- ('inscricao', 'Inscrição no concurso', 'Por categoria', 'img/historia/2025-trofeu-1.webp', 'Inscreva um trabalho em uma das 24 categorias. Credencial de tatuador obrigatória no dia.', 5000),
- ('ingresso-1', 'Ingresso · 1 dia', 'Sábado ou domingo', 'img/historia/2023-palco.webp', 'Entrada para um dia de evento no Jardineira Park.', 2000),
- ('ingresso-2', 'Passaporte · 2 dias', 'Sábado + domingo', 'img/cartaz.webp', 'Entrada para os dois dias, com acesso ao concurso e à premiação.', 3500),
-]
-PAGES['loja.html'] = head('Loja oficial · ingressos e inscrições · Canindé Expo Tattoo 2027', 'Ingressos e inscrições no concurso da 8ª Canindé Expo Tattoo, com pagamento no Pix.', 'loja.html') + f'''
-<main class="noite">
-<section class="pg-cab"><div class="wrap"><span class="chip"><i></i>Loja oficial · pagamento no Pix</span><h1>Canindé Expo Tattoo <em>2027</em></h1><p>Ingressos, passaporte dos dois dias e inscrição no concurso. Compra rápida, com Pix e confirmação automática.</p></div></section>
-<section class="wrap" style="padding-bottom:96px"><div class="produtos">{''.join(f"""<article class="prod rev"><figure><img src="{img}" alt="{n}" loading="lazy"><span class="etq">{t}</span></figure><div class="corpo"><h3>{n}</h3><p>{d}</p><div class="pr"><small>Pix</small><b>{'R$ ' + f'{v/100:.2f}'.replace('.', ',')}</b></div><a class="btn btn-ouro btn-bloco" href="loja-checkout.html?sku={s}">Garantir o meu →</a></div></article>""" for s, n, t, img, d, v in PROD)}</div></section>
-</main>
-''' + foot()
-
-PAGES['loja-checkout.html'] = head('Finalizar compra · Loja Canindé Expo Tattoo', 'Finalize a compra na loja oficial.', 'loja.html') + f'''
-<main class="noite">
-<section class="pg-cab" style="padding-bottom:28px"><div class="wrap"><a class="link-seta" href="loja.html">← Voltar para a loja</a></div></section>
-<section class="wrap lj"><div><div class="foto"><img id="lj-img" src="" alt=""></div><span class="rot" style="display:block;margin-top:18px" id="lj-tag"></span><h2 class="h3" style="font-size:26px;margin:6px 0;color:#f3ead2" id="lj-nome"></h2><p class="muted" id="lj-desc"></p></div>
-<div class="painel" id="lj-box" style="padding:30px"><form id="lj-form" novalidate><span class="etapa">Dados do comprador</span><h2 style="font-size:24px;color:#f3ead2;margin:8px 0 18px">Quem vai usar?</h2>
-<div class="campos"><div class="campo cheio"><label class="lbl">Nome completo <em>*</em></label><input name="nome" autocomplete="name"><div class="msg"></div></div>
-<div class="campo"><label class="lbl">CPF <em>*</em></label><input name="doc" inputmode="numeric" placeholder="000.000.000-00"><div class="msg"></div></div>
-<div class="campo"><label class="lbl">WhatsApp <em>*</em></label><input name="tel" inputmode="tel" placeholder="(85) 99999-9999"><div class="msg"></div></div>
-<div class="campo cheio"><label class="lbl">E-mail <em>*</em></label><input name="email" type="email" placeholder="voce@email.com"><div class="msg"></div></div>
-<div class="campo cheio" id="lj-cat" style="display:none"><label class="lbl">Categoria <em>*</em></label><select name="cat"></select></div></div>
-<div class="sep"></div><div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><span class="lbl" style="margin:0">Quantidade</span><div class="qtd"><button type="button" data-q="-1">−</button><span id="lj-q">1</span><button type="button" data-q="1">+</button></div></div>
-<div class="contas"><div class="ln"><span>Total no Pix:</span><b id="lj-tot"></b></div></div>
-<button class="btn-ck" id="lj-btn">Gerar Pix →</button></form></div></section>
-</main>
-<script>
-document.addEventListener('DOMContentLoaded',function(){{const P={{{','.join(f"'{s}':{{n:'{n}',t:'{t}',img:'{img}',d:'{d}',v:{v}}}" for s, n, t, img, d, v in PROD)}}};
-const CATS={[n for n, _, _ in CAT_SAB + CAT_DOM]!r};
-const s=new URLSearchParams(location.search).get('sku');const p=P[s]||P['ingresso-2'];let q=1;const $=x=>document.querySelector(x);
-$('#lj-img').src=p.img;$('#lj-img').alt=p.n;$('#lj-tag').textContent=p.t;$('#lj-nome').textContent=p.n;$('#lj-desc').textContent=p.d;
-if(s==='inscricao'){{$('#lj-cat').style.display='';$('[name=cat]').innerHTML=CATS.map(c=>'<option>'+c+'</option>').join('')}}
-const at=()=>{{$('#lj-q').textContent=q;$('#lj-tot').textContent=brl(p.v*q);$('#lj-btn').textContent='Gerar Pix de '+brl(p.v*q)+' →'}};at();
-document.querySelectorAll('[data-q]').forEach(b=>b.addEventListener('click',()=>{{q=Math.max(1,Math.min(10,q+ +b.dataset.q));at()}}));
-const F=$('#lj-form');F.doc.addEventListener('input',()=>{{let v=F.doc.value.replace(/\\D/g,'').slice(0,11);F.doc.value=v.replace(/(\\d{{3}})(\\d)/,'$1.$2').replace(/(\\d{{3}})(\\d)/,'$1.$2').replace(/(\\d{{3}})(\\d{{1,2}})$/,'$1-$2')}});
-F.tel.addEventListener('input',()=>{{let v=F.tel.value.replace(/\\D/g,'').slice(0,11);F.tel.value=v.length>10?v.replace(/^(\\d{{2}})(\\d{{5}})(\\d{{0,4}}).*/,'($1) $2-$3'):v.replace(/^(\\d{{2}})(\\d{{4}})(\\d{{0,4}}).*/,'($1) $2-$3').replace(/-$/,'')}});
-F.addEventListener('submit',e=>{{e.preventDefault();let ok=true;['nome','doc','tel','email'].forEach(n=>{{const c=F[n].closest('.campo');let m='';const v=F[n].value.trim();if(!v)m='Campo obrigatório.';else if(n==='email'&&!/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/.test(v))m='E-mail inválido.';else if(n==='doc'&&v.replace(/\\D/g,'').length!==11)m='CPF com 11 dígitos.';c.classList.toggle('erro',!!m);c.querySelector('.msg').textContent=m;if(m)ok=false}});if(!ok)return;
-const cod='LJ8-'+Math.random().toString(36).slice(2,7).toUpperCase();const v=p.v*q;const pay=Pix.payload({{chave:'pix-demonstracao@exemplo.com',nome:'CANINDE EXPO TATTOO',cidade:'CANINDE',valor:v,txid:cod.replace('-','')}});
-$('#lj-box').innerHTML='<span class="prazo"><i></i>Pague em até 30 minutos</span><h2 style="margin-top:14px;font-size:24px;color:#f3ead2">'+q+'× '+p.n+'</h2><p class="sub">Pedido <b>'+cod+'</b></p><div class="pix-box"><div class="qr" id="qr"></div><div><div class="val">'+brl(v)+'</div><textarea readonly>'+pay+'</textarea><button class="btn btn-ouro btn-sm" id="cp" type="button">Copiar código Pix</button></div></div><div class="radar"><span class="pulso"></span><div><b>Confirmação automática</b><p>O ingresso chega no seu WhatsApp e e-mail assim que o Pix cair.</p></div></div><div class="demo"><b>Prévia:</b> Pix de demonstração, nenhum banco aceita a chave.</div>';
-Pix.qr(document.getElementById('qr'),pay);document.getElementById('cp').onclick=()=>{{navigator.clipboard&&navigator.clipboard.writeText(pay);document.getElementById('cp').textContent='Copiado ✓'}}}});}});
-</script>
-''' + foot(f'<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script><script src="js/pix.js?v={V}"></script>')
-
 # ---------------- CONTATO ----------------
 PAGES['contato.html'] = head('Contato · Canindé Expo Tattoo 2027', 'Fale com a organização da Canindé Expo Tattoo: estandes, parcerias e imprensa.', 'contato.html') + f'''
 <main class="noite">
 <section class="pg-cab"><div class="wrap"><span class="chip"><i></i>Canal oficial</span><h1>Fale com a <em>organização</em></h1><p>Estandes, parcerias, imprensa ou dúvida de credenciamento: a resposta sai pelo WhatsApp oficial.</p></div></section>
 <section class="wrap contato-grade">
-<div class="painel"><span class="rot">Expositores e vendas</span><h3>WhatsApp oficial</h3><p>Reserva de estande, link do cartão, lotes e credenciamento.</p><a class="btn-verde" href="{ZAP}?text=Ol%C3%A1!%20Quero%20falar%20sobre%20estande%20na%20Canind%C3%A9%20Expo%20Tattoo." target="_blank" rel="noopener">{I['zap'].replace('<svg', '<svg width=18 height=18')}(85) 99834-6964</a></div>
+<div class="painel"><span class="rot">Expositores e vendas</span><h3>WhatsApp oficial</h3><p>Reserva de estande, pagamento, lotes e credenciamento.</p><a class="btn-verde" href="{ZAP}?text=Ol%C3%A1!%20Quero%20falar%20sobre%20estande%20na%20Canind%C3%A9%20Expo%20Tattoo." target="_blank" rel="noopener">{I['zap'].replace('<svg', '<svg width=18 height=18')}(85) 99834-6964</a></div>
 <div class="painel"><span class="rot">Parcerias e imprensa</span><h3>Instagram da expo</h3><p>Marcas, patrocínio, cobertura e novidades da 8ª edição.</p><a class="btn btn-ouro btn-sm" href="{IG}" target="_blank" rel="noopener">@caninde_expotattoo2026</a></div>
 <div class="painel"><span class="rot">Local do evento</span><h3>Jardineira Park Hotel</h3><p>BR-020, Km 305, Jubaia · Canindé-CE</p><iframe loading="lazy" title="Mapa do Jardineira Park" src="https://www.google.com/maps?q=Jardineira+Park+Hotel+Caninde+CE&output=embed"></iframe></div>
 </section>
@@ -345,10 +300,10 @@ PAGES['checkout.html'] = head('Checkout do expositor · Canindé Expo Tattoo 202
 <div class="sep"></div>
 <div class="pag-top"><span class="lbl" style="margin:0">Forma de pagamento <em>*</em></span><small>Escolha uma das 3 opções</small></div>
 <label class="pag on"><span class="l1"><input type="radio" name="pag" value="pix" checked><span class="t">Opção 1 · À vista no Pix</span><span class="selo-v sv-verde">5% de desconto no Pix</span></span><p class="d">Pix com QR Code e copia e cola, confirmação automática e 5% de desconto.</p><p class="tot">Total à vista no Pix:<b id="t-pix"></b><s id="t-pix-de"></s></p></label>
-<label class="pag"><span class="l1"><input type="radio" name="pag" value="parcelado"><span class="t">Opção 2 · Entrada + 2 parcelas (3x sem juros)</span><span class="selo-v sv-ouro" id="selo-3x"></span></span><p class="d">Entrada (1/3) no Pix em até 24h para garantir o espaço, e mais 2 parcelas de 1/3 no Pix, em 30 e 60 dias, sem juros.</p>
-<div class="parcelas"><div><small>1ª entrada (Pix 24h)</small><b class="p3"></b></div><div><small>2ª parcela (30 dias)</small><b class="p3"></b></div><div><small>3ª parcela (60 dias)</small><b class="p3"></b></div></div></label>
-<label class="pag"><span class="l1"><input type="radio" name="pag" value="cartao"><span class="t">Opção 3 · Cartão de crédito (até 5x sem juros)</span></span><p class="d"><span class="selo-v sv-azul" id="selo-cartao" style="margin:0 0 8px;display:inline-block"></span><br>Pré-reserva garantida por <b>48 horas</b> no croqui. A organização gera o seu link oficial do Mercado Pago e manda no seu WhatsApp.</p><p class="tot">Parcelamento:<b id="t-cartao" style="color:#9dcdf3;font-size:16px"></b><span id="t-cartao-tot" style="font-size:12.5px"></span></p>
-<div class="bandeiras"><span>Link seguro Mercado Pago · 48h de reserva</span><span>Visa · Mastercard · Elo · Amex · Hipercard</span></div></label>
+<label class="pag"><span class="l1"><input type="radio" name="pag" value="parcelado"><span class="t">Opção 2 · Entrada + 3 parcelas no Pix</span><span class="selo-v sv-ouro" id="selo-3x"></span></span><p class="d">Entrada no Pix em até 24h para garantir o espaço e mais 3 parcelas mensais no Pix (30, 60 e 90 dias). Valor com 10% de acréscimo. Disponível até <span data-parc-ate>09/03/2027</span>.</p>
+<div class="parcelas"><div><small>Entrada (Pix 24h)</small><b class="p3"></b></div><div><small>2ª (30 dias)</small><b class="p3"></b></div><div><small>3ª (60 dias)</small><b class="p3"></b></div><div><small>4ª (90 dias)</small><b class="p3"></b></div></div></label>
+<label class="pag"><span class="l1"><input type="radio" name="pag" value="cartao"><span class="t">Opção 3 · Cartão de crédito (à vista ou até 4x)</span></span><p class="d"><span class="selo-v sv-azul" id="selo-cartao" style="margin:0 0 8px;display:inline-block"></span><br>Pré-reserva garantida por <b>48 horas</b> no croqui. Você paga na hora, no ambiente seguro do Mercado Pago. Valor com 10% de acréscimo; parcelando, o Mercado Pago pode cobrar juros do cartão.</p><p class="tot">Total no cartão:<b id="t-cartao" style="color:#9dcdf3;font-size:16px"></b><span id="t-cartao-tot" style="font-size:12.5px"></span></p>
+<div class="bandeiras"><span>Mercado Pago · 48h de reserva</span><span>Visa · Mastercard · Elo · Amex</span></div></label>
 <div class="sep"></div>
 <div class="clausulas"><b>Resumo das cláusulas do Contrato do Expositor</b><p>1. Estande modular de 3 × 2 m para até 2 tatuadores. Montagem, energia e identificação seguem o manual do expositor.</p><p>2. O estande completo inclui 2 credenciais oficiais de tatuador; a vaga individual inclui 1. Só concorre no concurso quem tem credencial e pulseira.</p><p>3. A reserva fica travada por 24h no Pix e 48h no cartão. Sem pagamento no prazo, o espaço volta para o croqui.</p><p>4. Evento em 26 e 27 de junho de 2027, no Jardineira Park Hotel, Canindé-CE.</p></div>
 <label class="aceite"><input type="checkbox" name="aceite"><span>Li e concordo com o <a href="contrato.html" target="_blank">Contrato do Expositor</a> e com a <a href="privacidade.html" target="_blank">Política de Privacidade</a>.</span></label>
@@ -357,7 +312,7 @@ PAGES['checkout.html'] = head('Checkout do expositor · Canindé Expo Tattoo 202
 </form></div>
 <aside class="painel resumo"><span class="rot">Resumo do pedido</span><div class="tit"><h3 id="r-tit">Estande</h3><span class="tag" id="r-tag"></span></div><p class="loc">Jardineira Park · 3 × 2 m · Canindé-CE</p>
 <label class="lbl" for="troca">Trocar estande:</label><select id="troca"></select>
-<div class="contas"><div class="ln"><span id="r-lote">Valor oficial:</span><b id="r-of"></b></div><div class="ln"><span>Subtotal:</span><b id="r-sub"></b></div><div class="ln desc" id="r-desc"><span>Desconto Pix à vista (5%):</span><b></b></div><div class="ln total"><span id="r-tot-l">Total à vista:</span><b id="r-tot"></b></div></div>
+<div class="contas"><div class="ln"><span id="r-lote">Valor oficial:</span><b id="r-of"></b></div><div class="ln"><span>Subtotal:</span><b id="r-sub"></b></div><div class="ln desc" id="r-desc"><span id="r-desc-l">Desconto Pix à vista (5%):</span><b></b></div><div class="ln total"><span id="r-tot-l">Total à vista:</span><b id="r-tot"></b></div></div>
 <ul class="inclui" id="r-inclui"></ul><a class="btn-mapa" href="croqui.html">Ver mapa completo do salão</a></aside>
 </section>
 </main>
@@ -380,21 +335,22 @@ def legal(arq, tit, desc, corpo):
     PAGES[arq] = head(f'{tit} · Canindé Expo Tattoo', desc, '') + f'<main class="noite"><section class="pg-cab"><div class="wrap"><h1>{tit}</h1></div></section><section class="wrap legal"><div class="painel"><p class="minuta">Minuta para revisão da organização antes de ir ao ar.</p>{corpo}</div></section></main>' + foot()
 
 legal('contrato.html', 'Contrato do Expositor', 'Condições de cessão de espaço para expositor.', '''
-<h2>1. Partes</h2><p>De um lado, a organização da Canindé Expo Tattoo (Ralado Tattoo Studio, Av. Presidente Geisel, 1953, Canindé-CE). De outro, o expositor titular identificado no checkout.</p>
+<h2>1. Partes</h2><p>De um lado, a organização da Canindé Expo Tattoo: Francisco Erivane Uchoa Rodrigues (Ralado Tattoo Studio), CNPJ 70.340.914/0001-87, Av. Presidente Geisel, 1953, Canindé-CE. De outro, o expositor titular identificado no checkout.</p>
 <h2>2. Objeto</h2><p>Cessão de um estande modular de 3 × 2 m (estande completo) ou de uma das 2 vagas de um estande (vaga individual) na 8ª Canindé Expo Tattoo, em 26 e 27 de junho de 2027, no Jardineira Park Hotel, BR-020, Km 305, Jubaia, Canindé-CE.</p>
 <h2>3. Credenciais</h2><ul><li>Estande completo: 2 credenciais oficiais de tatuador.</li><li>Vaga individual: 1 credencial oficial de tatuador.</li><li>A credencial e a pulseira são obrigatórias para tatuar e para concorrer no concurso.</li></ul>
-<h2>4. Valores e pagamento</h2><ul><li>Pix à vista com 5% de desconto.</li><li>Entrada de 1/3 no Pix em até 24h e 2 parcelas de 1/3, em 30 e 60 dias.</li><li>Cartão de crédito em até 5x sem juros, por link oficial do Mercado Pago.</li></ul>
+<h2>4. Valores e pagamento</h2><ul><li>Valores por setor e por lote, conforme a tabela publicada no site no dia da reserva. Estandes 01 a 20: área aberta. Estandes 21 a 31: área climatizada.</li><li>Pix à vista com 5% de desconto.</li><li>Entrada no Pix em até 24h e mais 3 parcelas mensais no Pix, com 10% de acréscimo, disponível para reservas até 09/03/2027.</li><li>Cartão de crédito à vista ou em até 4x pelo Mercado Pago, com 10% de acréscimo. Juros do parcelamento no cartão, quando houver, são cobrados pelo Mercado Pago.</li><li>No parcelado, todas as parcelas devem estar quitadas até 10/06/2027.</li></ul>
 <h2>5. Prazos de reserva</h2><p>A reserva fica travada no croqui por 24h (Pix) ou 48h (cartão). Sem pagamento no prazo, o espaço volta a ficar disponível.</p>
 <h2>6. Cancelamento e transferência</h2><p>Política de cancelamento, reembolso e transferência de titularidade a definir pela organização.</p>
 <h2>7. Biossegurança</h2><p>O expositor segue as normas sanitárias vigentes, com material descartável e descarte correto de resíduos.</p>
 <h2>8. Mudança de data</h2><p>Se o evento mudar de data, as reservas pagas continuam válidas para a nova data.</p>''')
 legal('privacidade.html', 'Política de Privacidade', 'Como tratamos os seus dados.', '''
+<h2>Quem trata os dados</h2><p>A organização da Canindé Expo Tattoo: Francisco Erivane Uchoa Rodrigues (Ralado Tattoo Studio), CNPJ 70.340.914/0001-87, Av. Presidente Geisel, 1953, Canindé-CE.</p>
 <h2>Quais dados pedimos</h2><p>Nome, documento (CPF, CNPJ ou passaporte), e-mail, WhatsApp, cidade e UF do expositor titular, só para o contrato, a credencial e o contato sobre a reserva.</p>
 <h2>Com quem compartilhamos</h2><p>Com o meio de pagamento (Mercado Pago e o banco do Pix), apenas para processar a cobrança.</p>
 <h2>Cookies</h2><p>O site não usa rastreadores de anúncio. Guardamos no seu navegador só o estande escolhido, o pedido e a sua escolha sobre cookies.</p>
 <h2>Seus direitos (LGPD)</h2><p>Você pode pedir acesso, correção ou exclusão dos seus dados pelo WhatsApp (85) 99834-6964.</p>''')
 legal('termos.html', 'Termos de Uso', 'Termos de uso do site.', '''
-<h2>Uso do site</h2><p>O site serve para informar sobre a Canindé Expo Tattoo e para reservar estandes, inscrições e ingressos.</p>
+<h2>Uso do site</h2><p>O site serve para informar sobre a Canindé Expo Tattoo e para reservar estandes. Organização: Francisco Erivane Uchoa Rodrigues (Ralado Tattoo Studio), CNPJ 70.340.914/0001-87.</p>
 <h2>Disponibilidade</h2><p>Os estandes estão sujeitos à disponibilidade no croqui no momento do envio. Se dois pedidos chegarem ao mesmo tempo, vale o primeiro confirmado.</p>
 <h2>Imagens</h2><p>As artes e fotos são da Canindé Expo Tattoo e dos artistas participantes.</p>''')
 
