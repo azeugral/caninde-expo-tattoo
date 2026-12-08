@@ -20,6 +20,17 @@
   precos();
   if (window.Reservas && Reservas.pronto) Reservas.pronto.then(precos); // preços oficiais vêm da API
 
+  // faixa de ingressos da home: quando a venda abre, troca o "em breve" pelo preço e pelo link
+  const ingHome = document.getElementById('ing-home');
+  if (ingHome && window.EXPO && EXPO.api) {
+    fetch(EXPO.api + '/ingressos', { cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (!j || !j.aberto || !j.tipos.length) return;
+      const menor = Math.min(...j.tipos.map(t => t.inteira));
+      const reais = v => (v / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL', minimumFractionDigits: v % 100 ? 2 : 0 });
+      ingHome.innerHTML = `<span class="tag">Visitante · ${j.lote}</span><h2>Ingressos da 8ª edição <em>à venda</em></h2><p>26 e 27 de junho de 2027, no Jardineira Park Hotel. A partir de ${reais(menor)}, no Pix ou no cartão, com o ingresso no celular na hora.</p><a class="btn btn-ouro" href="ingressos.html">Comprar ingresso <span aria-hidden="true">→</span></a>`;
+    }).catch(() => {});
+  }
+
   // cookies (sem rastreador nenhum: só guarda a escolha)
   const ck = document.querySelector('.cookie');
   if (ck && !localStorage.getItem('cet8-cookie')) {

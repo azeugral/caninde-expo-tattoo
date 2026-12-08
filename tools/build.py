@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '17'  # versão dos assets (cache)
+V = '18'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -13,7 +13,7 @@ I = {
  'pin': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
  'mais': '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>',
 }
-NAV = [('expositores.html', 'Expositores'), ('croqui.html', 'Croqui'), ('concurso.html', 'Concurso'), ('historia.html', 'História'), ('contato.html', 'Contato')]
+NAV = [('expositores.html', 'Expositores'), ('croqui.html', 'Croqui'), ('concurso.html', 'Concurso'), ('historia.html', 'História'), ('ingressos.html', 'Ingressos'), ('contato.html', 'Contato')]
 
 
 def head(titulo, desc, pag):
@@ -56,8 +56,8 @@ def foot(scripts=''):
 <p class="rod-sub">8ª edição · 26 e 27 de junho de 2027</p>
 <p class="rod-loc">{I['pin']}Jardineira Park Hotel · BR-020, Km 305, Jubaia · Canindé-CE</p>
 <p class="rod-loc">Realização: <a class="realiz" href="https://azeugral.github.io/ralado-tattoo/" target="_blank" rel="noopener">Ralado Tattoo Studio</a></p></div>
-<div><h5>Explore</h5><ul><li><a href="index.html">Início</a></li><li><a href="expositores.html">Expositores</a></li><li><a href="croqui.html">Croqui dos estandes</a></li><li><a href="concurso.html">Concurso</a></li><li><a href="historia.html">História</a></li><li><a href="contato.html">Contato</a></li></ul></div>
-<div><h5>Acesso rápido</h5><ul><li><a href="portal.html">Portal do Expositor</a></li><li><a href="contrato.html">Contrato do Expositor</a></li><li><a href="privacidade.html">Política de Privacidade</a></li><li><a href="termos.html">Termos de Uso</a></li><li><a href="#" onclick="localStorage.removeItem('cet8-cookie');location.reload();return false">Preferências de cookies</a></li></ul></div>
+<div><h5>Explore</h5><ul><li><a href="index.html">Início</a></li><li><a href="expositores.html">Expositores</a></li><li><a href="croqui.html">Croqui dos estandes</a></li><li><a href="concurso.html">Concurso</a></li><li><a href="historia.html">História</a></li><li><a href="ingressos.html">Ingressos</a></li><li><a href="contato.html">Contato</a></li></ul></div>
+<div><h5>Acesso rápido</h5><ul><li><a href="ingressos.html#meus">Meus ingressos</a></li><li><a href="portal.html">Portal do Expositor</a></li><li><a href="contrato.html">Contrato do Expositor</a></li><li><a href="privacidade.html">Política de Privacidade</a></li><li><a href="termos.html">Termos de Uso</a></li><li><a href="#" onclick="localStorage.removeItem('cet8-cookie');location.reload();return false">Preferências de cookies</a></li></ul></div>
 <div><h5>Seu estande</h5><p class="rod-cta-t">Escolha o lugar na planta e garanta o seu no <span data-lote>1º lote</span>.</p><a class="btn btn-ouro btn-bloco" href="croqui.html">Garantir meu estande <span aria-hidden="true">→</span></a></div>
 </div>
 <div class="rod-redes"><div><b>Siga a Canindé Expo Tattoo</b><span>Artistas, novidades e bastidores da 8ª edição.</span></div><div class="icos"><a href="{IG}" target="_blank" rel="noopener" aria-label="Instagram da expo">{I['ig']}</a><a href="https://www.instagram.com/ralado_tattoo/" target="_blank" rel="noopener" aria-label="Instagram do Ralado Tattoo">{I['ig']}</a><a href="{ZAP}" target="_blank" rel="noopener" aria-label="WhatsApp">{I['zap']}</a></div></div>
@@ -135,7 +135,7 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 </div></section>
 
 <section class="sec-ing"><div class="wrap"><div class="ing">
-<div class="ing-txt"><span class="tag">Visitante</span><h2>Ingressos da 8ª edição <em>em breve</em></h2><p>26 e 27 de junho de 2027, no Jardineira Park Hotel. Quer ser avisado quando abrir a venda? Chame a organização no WhatsApp.</p><a class="btn btn-ouro" href="{ZAP_ING}" target="_blank" rel="noopener">Quero ser avisado <span aria-hidden="true">→</span></a></div>
+<div class="ing-txt" id="ing-home"><span class="tag">Visitante</span><h2>Ingressos da 8ª edição <em>em breve</em></h2><p>26 e 27 de junho de 2027, no Jardineira Park Hotel. Quer ser avisado quando abrir a venda? Chame a organização no WhatsApp.</p><a class="btn btn-ouro" href="{ZAP_ING}" target="_blank" rel="noopener">Quero ser avisado <span aria-hidden="true">→</span></a></div>
 <div class="ing-img"><img src="img/cartaz.webp" alt="Cartaz oficial da 8ª Canindé Expo Tattoo: São Francisco com a águia, o leão e o lobo" loading="lazy" width="1160" height="1440"></div>
 </div></div></section>
 
@@ -315,6 +315,22 @@ PAGES['checkout.html'] = head('Checkout do expositor · Canindé Expo Tattoo 202
 </main>
 ''' + foot(f'<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script><script src="js/pix.js?v={V}"></script><script src="js/checkout.js?v={V}"></script>')
 
+# ---------------- INGRESSOS ----------------
+PAGES['ingressos.html'] = head('Ingressos · Canindé Expo Tattoo 2027 · 26 e 27 de junho', 'Ingressos da 8ª Canindé Expo Tattoo: sábado, domingo ou passaporte, com meia-entrada. Pague no Pix ou no cartão e receba o ingresso com QR Code na hora.', 'ingressos.html') + f"""
+<main class="noite">
+<section class="pg-cab" style="padding-bottom:40px"><div class="wrap"><span class="chip"><i></i>Visitante · 26 e 27 de junho</span><h1>Ingressos da <em>8ª edição</em></h1><p>Dois dias de tatuagem, concurso ao vivo e premiação no palco do Jardineira Park. Pague no Pix ou no cartão e receba o ingresso com QR Code na hora.</p></div></section>
+<section class="wrap ck ig">
+<div class="painel" id="ig-esq"><div class="ig-carrega"><span class="prazo"><i></i>Carregando a venda de ingressos</span></div></div>
+<aside class="painel resumo" id="ig-res"><span class="rot">Seu pedido</span><div class="tit"><h3>Ingressos</h3><span class="tag" id="ig-lote">8ª edição</span></div><p class="loc">Jardineira Park Hotel · Canindé-CE</p>
+<ul class="ig-itens" id="ig-itens"><li class="vazio">Nenhum ingresso escolhido.</li></ul>
+<div class="contas"><div class="ln total"><span>Total:</span><b id="ig-tot">R$ 0,00</b></div></div>
+<ul class="inclui"><li>Ingresso digital com QR Code, um por pessoa</li><li>Entrada pelo QR na portaria, no celular ou impresso</li><li>Meia-entrada com documento na entrada</li></ul></aside>
+</section>
+<section class="wrap ig-meus" id="meus"><div class="painel"><div><span class="etapa">Já comprou?</span><h2>Meus ingressos</h2><p class="sub">Digite o e-mail da compra e o código do pedido para abrir os ingressos de novo, em qualquer aparelho.</p></div>
+<form id="ig-busca" novalidate><div class="campo"><label class="lbl">E-mail</label><input name="email" type="email" autocomplete="email" placeholder="voce@email.com"></div><div class="campo"><label class="lbl">Código do pedido</label><input name="cod" placeholder="ING8-XXXXXXXX" autocapitalize="characters" autocomplete="off"></div><button class="btn btn-ouro">Abrir ingressos <span aria-hidden="true">→</span></button><p class="erro-geral" id="ig-busca-erro"></p></form></div></section>
+</main>
+""" + foot(f'<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script><script src="js/pix.js?v={V}"></script><script src="js/ingressos.js?v={V}"></script>')
+
 # ---------------- PORTAL ----------------
 PAGES['portal.html'] = head('Portal do Expositor · Canindé Expo Tattoo 2027', 'Acompanhe a sua reserva de estande.', 'portal.html') + f'''
 <main class="portal">
@@ -342,13 +358,14 @@ legal('contrato.html', 'Contrato do Expositor', 'Condições de cessão de espa�
 <h2>8. Mudança de data</h2><p>Se o evento mudar de data, as reservas pagas continuam válidas para a nova data.</p>''')
 legal('privacidade.html', 'Política de Privacidade', 'Como tratamos os seus dados.', '''
 <h2>Quem trata os dados</h2><p>A organização da Canindé Expo Tattoo: Francisco Erivane Uchoa Rodrigues (Ralado Tattoo Studio), CNPJ 70.340.914/0001-87, Av. Presidente Geisel, 1953, Canindé-CE.</p>
-<h2>Quais dados pedimos</h2><p>Nome, documento (CPF, CNPJ ou passaporte), e-mail, WhatsApp, cidade e UF do expositor titular, só para o contrato, a credencial e o contato sobre a reserva.</p>
+<h2>Quais dados pedimos</h2><p>Nome, documento (CPF, CNPJ ou passaporte), e-mail, WhatsApp, cidade e UF do expositor titular, só para o contrato, a credencial e o contato sobre a reserva.</p><p>Na compra de ingressos: nome, CPF, e-mail e WhatsApp de quem compra, só para emitir os ingressos, processar o pagamento e falar sobre o pedido.</p>
 <h2>Com quem compartilhamos</h2><p>Com o meio de pagamento (Mercado Pago e o banco do Pix), apenas para processar a cobrança.</p>
 <h2>Cookies</h2><p>O site não usa rastreadores de anúncio. Guardamos no seu navegador só o estande escolhido, o pedido e a sua escolha sobre cookies.</p>
 <h2>Seus direitos (LGPD)</h2><p>Você pode pedir acesso, correção ou exclusão dos seus dados pelo WhatsApp (85) 99834-6964.</p>''')
 legal('termos.html', 'Termos de Uso', 'Termos de uso do site.', '''
-<h2>Uso do site</h2><p>O site serve para informar sobre a Canindé Expo Tattoo e para reservar estandes. Organização: Francisco Erivane Uchoa Rodrigues (Ralado Tattoo Studio), CNPJ 70.340.914/0001-87.</p>
+<h2>Uso do site</h2><p>O site serve para informar sobre a Canindé Expo Tattoo, reservar estandes e vender ingressos. Organização: Francisco Erivane Uchoa Rodrigues (Ralado Tattoo Studio), CNPJ 70.340.914/0001-87.</p>
 <h2>Disponibilidade</h2><p>Os estandes estão sujeitos à disponibilidade no croqui no momento do envio. Se dois pedidos chegarem ao mesmo tempo, vale o primeiro confirmado.</p>
+<h2>Ingressos de visitante</h2><p>Cada ingresso dá direito a uma entrada nos dias indicados nele e vale uma única vez: o QR Code é lido na portaria. Guarde o seu ingresso e não divulgue o QR, porque quem apresentar primeiro entra.</p><p>A meia-entrada vale para quem tem o direito previsto em lei (estudantes, pessoas com deficiência e acompanhante, jovens de baixa renda com ID Jovem e pessoas com 60 anos ou mais). O documento que comprova o direito é pedido na entrada; sem ele, é preciso completar o valor da inteira.</p><p>Compra pela internet: você pode desistir em até 7 dias depois da compra, desde que antes do evento, e recebe o valor de volta pelo mesmo meio de pagamento. Peça pelo WhatsApp da organização com o código do pedido.</p><p>Os preços seguem o lote vigente no momento da compra. O pedido no Pix fica reservado por 2 horas e no cartão por 24 horas; sem pagamento no prazo, é cancelado.</p>
 <h2>Imagens</h2><p>As artes e fotos são da Canindé Expo Tattoo e dos artistas participantes.</p>''')
 
 os.makedirs('.', exist_ok=True)
