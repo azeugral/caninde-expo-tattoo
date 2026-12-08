@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '15'  # versão dos assets (cache)
+V = '17'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -39,7 +39,7 @@ def head(titulo, desc, pag):
 <body>
 <div class="barra-ouro" aria-hidden="true"></div>
 <header class="nav"><div class="wrap">
-<a class="marca" href="index.html" aria-label="Canindé Expo Tattoo, início"><img class="lg" src="img/logo-expo-sm.webp" alt="Expo Tattoo Canindé" width="635" height="233"></a>
+<a class="marca" href="index.html" aria-label="Canindé Expo Tattoo, início"><img class="lg" src="img/logo-expo-sm.webp?v={V}" alt="Expo Tattoo Canindé" width="640" height="253"></a>
 <ul><li><a href="index.html"{" class=on" if pag == "index.html" else ""}>Início</a></li>{links}<li class="m-cta"><a class="btn btn-ouro btn-bloco" href="croqui.html">Garantir meu estande</a></li><li class="m-cta"><a class="btn btn-linha btn-bloco" href="portal.html">Portal do Expositor</a></li></ul>
 <div class="nav-dir"><a class="ico" href="{IG}" target="_blank" rel="noopener" aria-label="Instagram da expo">{I['ig']}</a><a class="ico" href="portal.html" aria-label="Portal do Expositor" title="Portal do Expositor">{I['lock']}</a>
 <a class="btn btn-ouro cta" href="croqui.html">Garantir estande <span aria-hidden="true">→</span></a></div>
@@ -52,7 +52,7 @@ def foot(scripts=''):
     return f'''<footer class="rodape"><div class="wrap">
 <div class="rod-orn" aria-hidden="true"><i></i><img src="img/selo.webp" alt="" width="64" height="64"><i></i></div>
 <div class="grade">
-<div><a class="marca" href="index.html"><img class="lg" src="img/logo-expo-sm.webp" alt="Expo Tattoo Canindé" width="635" height="233"></a>
+<div><a class="marca" href="index.html"><img class="lg" src="img/logo-expo-sm.webp?v={V}" alt="Expo Tattoo Canindé" width="640" height="253"></a>
 <p class="rod-sub">8ª edição · 26 e 27 de junho de 2027</p>
 <p class="rod-loc">{I['pin']}Jardineira Park Hotel · BR-020, Km 305, Jubaia · Canindé-CE</p>
 <p class="rod-loc">Realização: <a class="realiz" href="https://azeugral.github.io/ralado-tattoo/" target="_blank" rel="noopener">Ralado Tattoo Studio</a></p></div>
@@ -131,7 +131,7 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 
 <section class="sec-conf"><div class="wrap">
 <div class="cab-linha"><div><span class="rot">8ª edição</span><h2 class="h2">Já confirmados</h2></div><a class="btn-txt" href="expositores.html">Ver expositores <span aria-hidden="true">→</span></a></div>
-<div class="confs"><figure class="conf jur"><img src="img/jurados/felipe-freitas.webp" alt="Felipe Freitas" loading="lazy"><figcaption><small>Jurado</small><b>Felipe Freitas</b><span>Japonês · Taubaté, SP</span></figcaption></figure>{''.join(f'<figure class="conf"><img src="img/artistas/{f}.webp" alt="Cartaz de artista confirmado: {n}" loading="lazy"><figcaption><small>Artista</small><b>{n}</b><span>{c}</span></figcaption></figure>' for f, n, c in ART)}</div>
+<div class="confs"><figure class="conf jur"><img src="img/jurados/felipe-freitas.webp" alt="Felipe Freitas" loading="lazy"><figcaption><small>Jurado da 8ª edição</small><b>Felipe Freitas</b><span>Japonês · Taubaté, SP</span><p class="jur-txt">Avalia técnica, criatividade, composição e originalidade nas 24 categorias.</p><a class="btn-txt" href="concurso.html">Ver o concurso <span aria-hidden="true">→</span></a></figcaption></figure>{''.join(f'<figure class="conf"><img src="img/artistas/{f}.webp" alt="Cartaz de artista confirmado: {n}" loading="lazy"><figcaption><small>Artista</small><b>{n}</b><span>{c}</span></figcaption></figure>' for f, n, c in ART)}</div>
 </div></section>
 
 <section class="sec-ing"><div class="wrap"><div class="ing">
