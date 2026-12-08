@@ -1,5 +1,5 @@
 /* Dados da 8ª Canindé Expo Tattoo. Planta = "Mapa do Evento" oficial (post de 21/07/2026): 30 estandes de 3 x 2 m.
-   Tabela combinada com o Ralado (08/12/2026): área aberta 01–20 R$ 1.400, climatizada 21–31 R$ 1.800, vaga = metade.
+   Tabela combinada com o Ralado (08/12/2026): área aberta 01–21 R$ 1.400, climatizada 22–31 (corrigido pelo Ralado 08/12) R$ 1.800, vaga = metade.
    Os valores oficiais (lote atual) vêm da API; estes são a cópia do 1º lote para quando ela não responde. */
 window.EXPO = {
   nome: 'Canindé Expo Tattoo',
@@ -48,8 +48,8 @@ window.SETORES = {
   [['08', 639], ['09', 725], ['10', 811]].forEach(([n, x]) => L.push(R(n, x, 932, x + 82, 982, 'principal')));
   [['03', 1058], ['02', 1143], ['01', 1228]].forEach(([n, y]) => L.push(R(n, 418, y, 474, y + 80, 'entrada')));
   [['07', 1058], ['06', 1143], ['05', 1228]].forEach(([n, y]) => L.push(R(n, 553, y, 609, y + 80, 'entrada')));
-  // setor de venda pelo número: 01–20 área aberta, 21–31 climatizada; o 1B fica reservado pela organização
-  L.forEach(e => { e.setor = e.id === '1B' ? 'especial' : (parseInt(e.id, 10) <= 20 ? 'aberto' : 'climatizado') });
+  // setor de venda pelo número: 01–21 área aberta, 22–31 climatizada; o 1B fica reservado pela organização
+  L.forEach(e => { e.setor = e.id === '1B' ? 'especial' : (parseInt(e.id, 10) <= 21 ? 'aberto' : 'climatizado') });
   window.ESTANDES = L;
 })();
 

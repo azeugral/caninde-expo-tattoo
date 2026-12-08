@@ -22,7 +22,7 @@ Reservas.pronto.then(function () {
     el('path', { d: 'M14 0H0V14', fill: 'none', stroke: '#c9b88a', 'stroke-width': .5, opacity: .35 }, pt);
     const lg = el('linearGradient', { id: 'pap', x1: 0, y1: 0, x2: 0, y2: 1 }, d);
     el('stop', { offset: 0, 'stop-color': '#efe2c2' }, lg); el('stop', { offset: 1, 'stop-color': '#e2cf9f' }, lg);
-    el('rect', { width: 640, height: 840, fill: '#06111a', rx: 14 }, s);
+    el('rect', { width: 640, height: 840, fill: '#0e0d0c' }, s);
     // salão (pergaminho)
     const sala = 'M30 40H605V585H235V820H30Z';
     el('path', { d: sala, fill: 'url(#pap)' }, s);
@@ -33,7 +33,7 @@ Reservas.pronto.then(function () {
     tx(s, 16, 491, 12, 'ENTRADA', { fill: '#f0cf7a', transform: 'rotate(-90 16 491)', 'letter-spacing': 2 });
     el('path', { d: 'M22 491h24m-8-6 8 6-8 6', fill: 'none', stroke: '#f0cf7a', 'stroke-width': 2 }, s);
     // corredores
-    const cor = (x, y, w, h, t, r) => { el('rect', { x, y, width: w, height: h, fill: '#0a1a24', opacity: .07, rx: 3 }, s); tx(s, x + w / 2, y + h / 2 + 4, 10, t, Object.assign({ fill: '#7a6237', 'letter-spacing': 3, 'font-weight': 700 }, r ? { transform: `rotate(-90 ${x + w / 2} ${y + h / 2})` } : {}) ) };
+    const cor = (x, y, w, h, t, r) => { el('rect', { x, y, width: w, height: h, fill: '#14110c', opacity: .07, rx: 3 }, s); tx(s, x + w / 2, y + h / 2 + 4, 10, t, Object.assign({ fill: '#7a6237', 'letter-spacing': 3, 'font-weight': 700 }, r ? { transform: `rotate(-90 ${x + w / 2} ${y + h / 2})` } : {}) ) };
     cor(120, 100, 480, 82, 'CORREDOR DO FUNDO');
     cor(60, 300, 470, 72, 'CORREDOR CENTRAL');
     cor(60, 486, 545, 92, 'CORREDOR PRINCIPAL');
@@ -49,7 +49,7 @@ Reservas.pronto.then(function () {
       el('rect', { x: e.x, y: e.y, width: e.w, height: e.h, rx: 3, fill, stroke, 'stroke-width': 1.6 }, g);
       const cx = e.x + e.w / 2, cy = e.y + e.h / 2;
       const cor = st.s === 'livre' ? (e.setor === 'aberto' ? '#1b1207' : '#fff') : '#f3ead2';
-      tx(g, cx, cy + (st.s === 'livre' ? 6 : 1), 17, e.id, { fill: cor, 'font-family': 'Cinzel, serif', 'font-weight': 700 });
+      tx(g, cx, cy + (st.s === 'livre' ? 7 : 2), 20, e.id, { fill: cor, 'font-family': 'Anton, Oswald, Impact, sans-serif', 'font-weight': 400, 'letter-spacing': 0.5 });
       if (st.s === 'parcial') tx(g, cx, cy + 15, 8.5, '1 vaga', { fill: '#a5f3fc', 'font-weight': 700 });
       if (st.s === 'vendido') tx(g, cx, cy + 15, 8, e.setor === 'especial' ? 'reservado' : 'vendido', { fill: '#fca5a5', 'font-weight': 700 });
       g.addEventListener('click', () => escolhe(e.id));
