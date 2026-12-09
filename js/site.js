@@ -42,3 +42,79 @@
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -8% 0px' }) : null;
   document.querySelectorAll('.rev').forEach(el => io ? io.observe(el) : el.classList.add('in'));
 })();
+
+/* v3 (09/12/2026): contagem, números, carrossel, títulos com adorno, barra de leitura e cartões inclinados */
+(function () {
+  document.documentElement.classList.add('js');
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // contagem regressiva até 26/06/2027 (horário de Brasília)
+  const cg = document.getElementById('contagem');
+  if (cg) {
+    const alvo = Date.parse('2027-06-26T00:00:00-03:00');
+    const C = {}; cg.querySelectorAll('[data-cg]').forEach(b => C[b.dataset.cg] = b);
+    const dois = n => String(n).padStart(2, '0');
+    const tic = () => {
+      let r = Math.max(0, alvo - Date.now()) / 1000;
+      const d = Math.floor(r / 86400); r -= d * 86400;
+      const h = Math.floor(r / 3600); r -= h * 3600;
+      const m = Math.floor(r / 60), s = Math.floor(r - m * 60);
+      C.d.textContent = d; C.h.textContent = dois(h); C.m.textContent = dois(m); C.s.textContent = dois(s);
+      if (d + h + m + s === 0) cg.querySelector('.cg-rot').textContent = 'É hoje: Canindé Expo Tattoo';
+    };
+    tic(); setInterval(tic, 1000);
+  }
+
+  // números que sobem quando aparecem
+  const conta = el => {
+    const fim = +el.dataset.conta, t0 = performance.now(), dur = 1400;
+    if (calmo) { el.textContent = fim; return }
+    const passo = t => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 4); el.textContent = Math.round(fim * e); if (k < 1) requestAnimationFrame(passo) };
+    el.textContent = 0; requestAnimationFrame(passo);
+  };
+
+  // títulos: o adorno se desenha quando o título entra na tela
+  if ('IntersectionObserver' in window) {
+    const vis = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      e.target.classList.add('vis');
+      e.target.querySelectorAll('[data-conta]').forEach(conta);
+      vis.unobserve(e.target);
+    }), { rootMargin: '0px 0px -10% 0px' });
+    document.querySelectorAll('.cab,.cab-linha,.pg-cab,.nums').forEach(el => vis.observe(el));
+  } else document.querySelectorAll('.cab,.cab-linha,.pg-cab').forEach(el => el.classList.add('vis'));
+
+  // carrossel: botão de pausa
+  const car = document.getElementById('carrossel'), cp = document.querySelector('.car-pausa');
+  if (car && cp) cp.addEventListener('click', () => {
+    const p = car.classList.toggle('parado'); cp.classList.toggle('parado', p);
+    cp.setAttribute('aria-label', p ? 'Continuar o carrossel' : 'Pausar o carrossel');
+  });
+
+  // barra de leitura na nav
+  const nav = document.querySelector('.nav');
+  if (nav) {
+    let pend = false;
+    const mede = () => { pend = false; const h = document.documentElement.scrollHeight - innerHeight; nav.style.setProperty('--prog', h > 0 ? Math.min(1, scrollY / h) : 0) };
+    addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(mede) } }, { passive: true });
+    mede();
+  }
+
+  // cartões inclinados com brilho dourado (só com mouse)
+  if (!calmo && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    document.querySelectorAll('.conf,.exp,.ano,.premio,.artista figure').forEach(el => {
+      el.classList.add('inclina');
+      const br = document.createElement('span'); br.className = 'brilho'; br.setAttribute('aria-hidden', 'true'); el.appendChild(br);
+      const max = el.classList.contains('exp') ? 5 : 7;
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
+        el.classList.add('ativo');
+        el.style.setProperty('--ry', ((x - .5) * max).toFixed(2) + 'deg');
+        el.style.setProperty('--rx', ((.5 - y) * max).toFixed(2) + 'deg');
+        el.style.setProperty('--gx', (x * 100).toFixed(1) + '%');
+        el.style.setProperty('--gy', (y * 100).toFixed(1) + '%');
+      });
+      el.addEventListener('pointerleave', () => { el.classList.remove('ativo'); el.style.setProperty('--rx', '0deg'); el.style.setProperty('--ry', '0deg') });
+    });
+  }
+})();

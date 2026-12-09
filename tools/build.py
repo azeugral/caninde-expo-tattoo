@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '18'  # versão dos assets (cache)
+V = '19'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -35,6 +35,7 @@ def head(titulo, desc, pag):
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600;700;800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/site.css?v={V}">
+<script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
 <div class="barra-ouro" aria-hidden="true"></div>
@@ -89,12 +90,22 @@ EXP = [('concurso.html', 'img/historia/2024-tattoo.webp', 'Concurso', '24 catego
        ('contato.html', 'img/historia/jardineira-aerea.webp', 'Jardineira Park', 'O evento dentro do hotel: suítes, chalés e parque aquático.'),
        ('expositores.html', 'img/historia/2023-premiados.webp', 'Expositores', 'Tatuadores do Ceará e de outros estados.')]
 PATS = [('logo-ralado.webp', 'Ralado Tattoo Studio', 'Realização', ''), ('logo-jardineira.webp', 'Jardineira Park Hotel', 'Empresa parceira', ' claro'), ('logo-inkdraw.webp', 'InkDraw Tecnologia e Arte', 'Empresa parceira', '')]
+def pats_set(k):
+    """Um conjunto do carrossel; o 2º é cópia para o loop e fica fora do leitor de tela e do Tab."""
+    esc = ' aria-hidden="true"' if k else ''
+    tab = ' tabindex="-1"' if k else ''
+    itens = []
+    for f, n, r, c in PATS:
+        itens.append(f'<figure class="pat{c}"><img src="img/parceiros/{f}" alt="{n if not k else ''}" loading="lazy" width="200" height="120"><figcaption>{r}</figcaption></figure>')
+        itens.append(f'<a class="pat vago" href="{ZAP_PAT}" target="_blank" rel="noopener"{tab}><b>Sua marca aqui</b><small>Seja patrocinador</small></a>')
+    return f'<div class="car-set"{esc}>' + ''.join(itens) + '</div>'
 ANOS = [('img/historia/bandeira.webp', '2017', 'A primeira edição'), ('img/historia/2023-diva.webp', '2023', 'Diva Tattoo CE'), ('img/historia/2024-painel.webp', '2024', 'Jardineira Park'), ('img/historia/2025-trofeu-1.webp', '2025', '7ª edição'), ('img/cartaz-sm.webp', '2027', '8ª edição')]
 
 PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27 de junho', 'Canindé Expo Tattoo, 8ª edição: 26 e 27 de junho de 2027 no Jardineira Park Hotel, Canindé-CE. 30 estandes e concurso com 24 categorias julgadas ao vivo.', 'index.html') + f'''
 <main class="home">
 <section class="hero" id="hero" aria-label="Destaque">
 <div class="hero-fundos" aria-hidden="true">{''.join(f'<div class="hf{" on" if i == 0 else ""}" data-cap="{c}" style="background-image:url({s})"></div>' for i, (s, c) in enumerate(SLIDES))}</div>
+<div class="brilhos" aria-hidden="true">{''.join(f'<i style="left:{x}%;top:{y}%;--t:{t}px;--d:{d}s"></i>' for x, y, t, d in [(58, 14, 22, 0), (71, 9, 14, 1.4), (86, 18, 28, .7), (93, 40, 16, 2.1), (64, 30, 12, 2.8), (79, 34, 18, 1.1), (52, 6, 15, 3.3)])}</div>
 <div class="wrap hero-in">
 <div class="hero-txt">
 <span class="tag">Canindé Expo Tattoo · 8ª edição</span>
@@ -103,19 +114,33 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 <div class="hero-acoes"><a class="btn btn-ouro" href="croqui.html">Garantir meu estande <span aria-hidden="true">→</span></a><a class="btn-txt" href="expositores.html">Ver expositores <span aria-hidden="true">→</span></a></div>
 <p class="hero-preco"><b><span data-lote>1º lote</span> aberto</b><span>Estande a partir de <b data-preco="completo"></b></span><span>Vaga a partir de <b data-preco="individual"></b></span></p>
 </div>
+<div class="hero-lado">
+<div class="contagem" id="contagem" role="timer" aria-label="Contagem regressiva para 26 de junho de 2027"><span class="cg-rot">Faltam para a 8ª edição</span><div class="cg"><div><b data-cg="d">000</b><small>dias</small></div><div><b data-cg="h">00</b><small>horas</small></div><div><b data-cg="m">00</b><small>min</small></div><div><b data-cg="s">00</b><small>seg</small></div></div></div>
 <div class="hero-dias">
 <a class="hd" href="concurso.html#categorias"><img src="img/historia/2024-tattoo.webp" alt="" width="220" height="390"><span><b>26 Sábado</b><small>11 categorias</small></span><i aria-hidden="true">→</i></a>
 <a class="hd" href="concurso.html#categorias"><img src="img/historia/trofeu-sf.webp" alt="" width="220" height="390"><span><b>27 Domingo</b><small>13 categorias</small></span><i aria-hidden="true">→</i></a>
 <a class="hd" href="croqui.html"><img src="img/mapa-oficial.webp" alt="" width="220" height="275"><span><b>Croqui</b><small>30 estandes</small></span><i aria-hidden="true">→</i></a>
 </div>
 </div>
+</div>
 <div class="wrap hero-ctrl"><span class="cont"><b>01</b> / 0{len(SLIDES)}</span><div class="barras">{''.join('<i><b></b></i>' for _ in SLIDES)}</div><span class="leg"></span><div class="setas"><button data-h="-1" aria-label="Foto anterior">←</button><button data-h="p" aria-label="Pausar as fotos" class="pausa"><span></span></button><button data-h="1" aria-label="Próxima foto">→</button></div></div>
 </section>
 
+<div class="letreiro" aria-label="8ª edição, 26 e 27 de junho de 2027, Jardineira Park Hotel, 30 estandes, 24 categorias"><div class="let-trilho" aria-hidden="true">{''.join('<div class="let-set">' + ''.join(f'<span>{t}</span><i></i>' for t in ['8ª edição', '26 e 27 de junho de 2027', 'Jardineira Park Hotel', '30 estandes', '24 categorias', 'Julgamento ao vivo', 'Canindé · Ceará']) + '</div>' for _ in range(2))}</div></div>
+
 <section class="sec-pat"><div class="wrap">
 <div class="cab c"><span class="rot">Quem faz acontecer</span><h2 class="h2">Patrocinadores e apoiadores</h2></div>
-<div class="pats">{''.join(f'<figure class="pat{k}"><img src="img/parceiros/{f}" alt="{n}" loading="lazy"><figcaption>{r}</figcaption></figure>' for f, n, r, k in PATS)}{''.join(f'<a class="pat vago" href="{ZAP_PAT}" target="_blank" rel="noopener"><b>Sua marca aqui</b><small>Seja patrocinador</small></a>' for _ in range(3))}</div>
-<div class="pat-cta"><p><b>Sua marca na 8ª edição.</b> Estande, palco, troféus e divulgação para tatuadores e visitantes de todo o Ceará.</p><a class="btn btn-linha" href="{ZAP_PAT}" target="_blank" rel="noopener">Quero patrocinar <span aria-hidden="true">→</span></a></div>
+</div>
+<div class="carrossel" id="carrossel" aria-label="Patrocinadores e apoiadores"><div class="car-trilho">{''.join(pats_set(k) for k in range(2))}</div></div>
+<div class="wrap">
+<div class="pat-cta"><p><b>Sua marca na 8ª edição.</b> Estande, palco, troféus e divulgação para tatuadores e visitantes de todo o Ceará.</p><div class="pat-acoes"><button class="car-pausa" type="button" aria-controls="carrossel" aria-label="Pausar o carrossel"><span></span></button><a class="btn btn-linha" href="{ZAP_PAT}" target="_blank" rel="noopener">Quero patrocinar <span aria-hidden="true">→</span></a></div></div>
+</div></section>
+
+<section class="sec-num" aria-label="A 8ª edição em números"><div class="wrap nums">
+<div class="num"><b><span data-conta="8">8</span>ª</b><small>edição da expo</small></div>
+<div class="num"><b data-conta="30">30</b><small>estandes no croqui</small></div>
+<div class="num"><b data-conta="24">24</b><small>categorias no concurso</small></div>
+<div class="num"><b data-conta="2">2</b><small>dias de evento</small></div>
 </div></section>
 
 <section class="sec-exp"><div class="wrap">
@@ -134,7 +159,7 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 <div class="confs"><figure class="conf jur"><img src="img/jurados/felipe-freitas.webp" alt="Felipe Freitas" loading="lazy"><figcaption><small>Jurado da 8ª edição</small><b>Felipe Freitas</b><span>Japonês · Taubaté, SP</span><p class="jur-txt">Avalia técnica, criatividade, composição e originalidade nas 24 categorias.</p><a class="btn-txt" href="concurso.html">Ver o concurso <span aria-hidden="true">→</span></a></figcaption></figure>{''.join(f'<figure class="conf"><img src="img/artistas/{f}.webp" alt="Cartaz de artista confirmado: {n}" loading="lazy"><figcaption><small>Artista</small><b>{n}</b><span>{c}</span></figcaption></figure>' for f, n, c in ART)}</div>
 </div></section>
 
-<section class="sec-ing"><div class="wrap"><div class="ing">
+<section class="sec-ing"><div class="wrap"><div class="ing"><div class="brilhos" aria-hidden="true"><i style="left:58%;top:12%;--t:14px;--d:.3s"></i><i style="left:93%;top:20%;--t:18px;--d:1.8s"></i><i style="left:62%;top:82%;--t:11px;--d:2.9s"></i><i style="left:95%;top:76%;--t:13px;--d:1s"></i></div>
 <div class="ing-txt" id="ing-home"><span class="tag">Visitante</span><h2>Ingressos da 8ª edição <em>em breve</em></h2><p>26 e 27 de junho de 2027, no Jardineira Park Hotel. Quer ser avisado quando abrir a venda? Chame a organização no WhatsApp.</p><a class="btn btn-ouro" href="{ZAP_ING}" target="_blank" rel="noopener">Quero ser avisado <span aria-hidden="true">→</span></a></div>
 <div class="ing-img"><img src="img/cartaz.webp" alt="Cartaz oficial da 8ª Canindé Expo Tattoo: São Francisco com a águia, o leão e o lobo" loading="lazy" width="1160" height="1440"></div>
 </div></div></section>
