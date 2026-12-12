@@ -122,7 +122,7 @@
 /* v4 (12/12/2026): parallax leve nas faixas de foto (só onde há movimento permitido) */
 (function () {
   const imgs = [...document.querySelectorAll('[data-px]')];
-  if (!imgs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if (!imgs.length || matchMedia('(prefers-reduced-motion: reduce), (max-width: 980px), (hover: none)').matches) return;
   let pend = false;
   const mede = () => {
     pend = false;

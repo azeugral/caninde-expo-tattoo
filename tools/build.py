@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '21'  # versão dos assets (cache)
+V = '22'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -85,6 +85,27 @@ def fundo(img, lado='dir'):
 
 
 GAL = [('ringlight', 'Retrato ao vivo', '30% 40%'), ('bone', 'Cor no estande', '45% 40%'), ('lettering', 'Lettering', '60% 40%'), ('foco', 'Concentração', '70% 40%'), ('oculos', 'Detalhe', '55% 40%')]
+
+# versões menores (-m) para o celular: cartazes, jurados e cards pequenos
+import re as _re
+_LEVE = {'img/artistas/': ('580w', '(max-width:900px) 46vw, 300px'), 'img/jurados/': ('680w', '(max-width:1000px) 46vw, 300px'),
+         'img/historia/2024-tattoo.webp': ('680w', '(max-width:1000px) 46vw, 300px'), 'img/historia/trofeu-sf.webp': ('680w', '(max-width:1000px) 46vw, 300px'),
+         'img/mapa-oficial.webp': ('680w', '(max-width:1000px) 46vw, 300px')}
+def leve(h):
+    def troca(m):
+        tag, src = m.group(0), m.group(1)
+        if 'srcset' in tag: return tag
+        for chave, (w, sz) in _LEVE.items():
+            if src.startswith(chave) and (chave.endswith('/') or 'width="220"' in tag):
+                import os
+                from PIL import Image as _I
+                if not os.path.exists(src[:-5] + '-m.webp'): return tag
+                W = _I.open(src).size[0]
+                return tag.replace(f'src="{src}"', f'src="{src}" srcset="{src[:-5]}-m.webp {w}, {src} {W}w" sizes="{sz}"', 1)
+        return tag
+    h = _re.sub(r'<img src="(img/[^"?]+\.webp)"[^>]*>', troca, h)
+    return _re.sub(r'<b>(@[\w.]+)</b>', lambda m: '<b>' + m.group(1).replace('_', '_<wbr>') + '</b>', h)  # @ longos quebram depois do _
+
 PG_FOTO = {'croqui.html': 'mesa', 'expositores.html': 'estande29', 'concurso.html': 'lettering', 'contato.html': 'oculos', 'ingressos.html': 'ringlight', 'checkout.html': 'bone', 'portal.html': 'foco'}
 
 CAT_SAB = [('Melhor de Sábado', 'Tema livre. Trabalho iniciado e finalizado no dia.', 1), ('Série de Desenhos', 'Desenhos autorais, de 8 a 12 folhas, de um único artista.', 0), ('Old School', 'Cultura tradicional americana e europeia, paleta clássica.', 0), ('Fechamento', 'Braço, perna, costas ou peito. Só tatuagens cicatrizadas e nunca premiadas.', 0), ('Revelação', 'Artistas com no máximo 3 anos de experiência.', 0), ('Cultura Brasileira', 'Personalidades, folclore ou história do Brasil.', 0), ('Regional', 'Tema ligado à cultura religiosa da cidade: São Francisco.', 1), ('Aquarela', 'Manchas leves, respingos e fusão de cores.', 0), ('New School', 'Tema livre, com ou sem bold line.', 0), ('Fine Line', 'Predomínio de linhas finas (1RL a 7RL).', 0), ('Cover Up', 'Cobertura total de tatuagem antiga. Foto da anterior obrigatória.', 0)]
@@ -416,5 +437,6 @@ legal('termos.html', 'Termos de Uso', 'Termos de uso do site.', '''
 os.makedirs('.', exist_ok=True)
 for k, v in PAGES.items():
     if k in PG_FOTO: v = v.replace('class="pg-cab"', f'class="pg-cab f-{PG_FOTO[k]}"', 1)
+    v = leve(v)
     io.open(k, 'w', encoding='utf-8', newline='\n').write(v)
 print('ok', len(PAGES), 'páginas')

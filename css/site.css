@@ -912,11 +912,11 @@ section.wrap+.faixa-foto{margin-top:72px}
 /* artistas: colunas sempre iguais, mesmo com @ comprido */
 .artistas{grid-template-columns:repeat(4,minmax(0,1fr))}
 .artista{min-width:0}
-.artista b{overflow-wrap:anywhere;line-height:1.25}
+.artista b{overflow-wrap:break-word;line-height:1.25}
 @media(max-width:900px){.artistas{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.artista b{font-size:14px}.artista small{font-size:12.5px}}
 
 /* confirmados da home: nome inteiro, sem reticências */
-.conf b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.conf b{white-space:normal;overflow-wrap:break-word;line-height:1.25}
 .conf figcaption{flex:1}
 @media(max-width:600px){.conf b{font-size:13.5px}}
 
@@ -941,4 +941,20 @@ section.wrap+.faixa-foto{margin-top:72px}
   .zoom{width:100%}
   .zoom button[data-z="0"]{flex:1}
   .ff-txt .btn,.ing-txt .btn{width:100%}
+}
+
+/* v6: desempenho no celular (12/12) — sem camadas animadas de tela cheia, sem desfoque nem mesclagem ao rolar */
+@media (max-width:980px), (hover:none){
+  body::before{animation:none;inset:0;will-change:auto}
+  body::after{display:none}
+  .nav{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,10,9,.97)}
+  .contagem{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(11,10,9,.88)}
+  .hero::after,.pg-cab::after,.faixa-foto::after{display:none}
+  .tem-ff>.ff-bg{filter:grayscale(.55) sepia(.35);opacity:.14}
+  .brilhos i,.ing .brilhos i{filter:none}
+  .inclina,.ff-img img{will-change:auto}
+  .ff-img img{transform:none!important}
+  .ano img{filter:grayscale(.55);transition:none}
+  .bf img{filter:none}
+  .ff-img img{filter:none}
 }
