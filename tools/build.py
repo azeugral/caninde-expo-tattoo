@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '19'  # versão dos assets (cache)
+V = '20'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -50,7 +50,7 @@ def head(titulo, desc, pag):
 
 
 def foot(scripts=''):
-    return f'''<footer class="rodape"><div class="wrap">
+    return f'''<footer class="rodape tem-ff">{fundo('fone', 'meio')}<div class="wrap">
 <div class="rod-orn" aria-hidden="true"><i></i><img src="img/selo.webp" alt="" width="64" height="64"><i></i></div>
 <div class="grade">
 <div><a class="marca" href="index.html"><img class="lg" src="img/logo-expo-sm.webp?v={V}" alt="Expo Tattoo Canindé" width="640" height="253"></a>
@@ -73,6 +73,19 @@ def foot(scripts=''):
 def faq(itens):
     return '<div class="faq">' + ''.join(f'<details><summary><span class="n">{i+1:02d}</span>{p}<span class="mais">{I["mais"]}</span></summary><div class="r">{r}</div></details>' for i, (p, r) in enumerate(itens)) + '</div>'
 
+
+def faixa(img, rot, tit, txt, cta='', pos='50% 45%'):
+    """faixa larga de foto (bastidores das edições anteriores), com leve parallax"""
+    return f'<section class="faixa-foto"><div class="ff-img" aria-hidden="true"><img src="img/fotos/{img}.webp" srcset="img/fotos/{img}-sm.webp 760w, img/fotos/{img}.webp 1440w" sizes="100vw" alt="" loading="lazy" style="object-position:{pos}" data-px></div><div class="wrap"><div class="ff-txt rev"><span class="rot">{rot}</span><h2>{tit}</h2><p>{txt}</p>{cta}</div></div></section>'
+
+
+def fundo(img, lado='dir'):
+    """foto sutil de fundo numa seção (a seção precisa de .tem-ff)"""
+    return f'<div class="ff-bg ff-{lado}" aria-hidden="true" style="background-image:url(img/fotos/{img}-sm.webp)"></div>'
+
+
+GAL = [('ringlight', 'Retrato ao vivo', '30% 40%'), ('bone', 'Cor no estande', '45% 40%'), ('lettering', 'Lettering', '60% 40%'), ('foco', 'Concentração', '70% 40%'), ('oculos', 'Detalhe', '55% 40%')]
+PG_FOTO = {'croqui.html': 'mesa', 'expositores.html': 'estande29', 'concurso.html': 'lettering', 'contato.html': 'oculos', 'ingressos.html': 'ringlight', 'checkout.html': 'bone', 'portal.html': 'foco'}
 
 CAT_SAB = [('Melhor de Sábado', 'Tema livre. Trabalho iniciado e finalizado no dia.', 1), ('Série de Desenhos', 'Desenhos autorais, de 8 a 12 folhas, de um único artista.', 0), ('Old School', 'Cultura tradicional americana e europeia, paleta clássica.', 0), ('Fechamento', 'Braço, perna, costas ou peito. Só tatuagens cicatrizadas e nunca premiadas.', 0), ('Revelação', 'Artistas com no máximo 3 anos de experiência.', 0), ('Cultura Brasileira', 'Personalidades, folclore ou história do Brasil.', 0), ('Regional', 'Tema ligado à cultura religiosa da cidade: São Francisco.', 1), ('Aquarela', 'Manchas leves, respingos e fusão de cores.', 0), ('New School', 'Tema livre, com ou sem bold line.', 0), ('Fine Line', 'Predomínio de linhas finas (1RL a 7RL).', 0), ('Cover Up', 'Cobertura total de tatuagem antiga. Foto da anterior obrigatória.', 0)]
 CAT_DOM = [('Melhor de Domingo', 'Tema livre. Trabalho iniciado e finalizado no dia.', 1), ('Neo Tradicional', 'Traços definidos, cores ilimitadas.', 0), ('Oriental', 'Japonês, chinês, tibetano ou indiano.', 0), ('Black Work', 'Só preto: hachura, ponto, traço simétrico.', 0), ('Pontilhismo', 'Desenho 100% feito em pontos.', 0), ('Tribal | Maori', 'Anatomia, aplicação do pigmento e simetria.', 0), ('Art Fusion', 'Fusão de estilos. Collab entre 2 artistas permitida.', 0), ('Preto e Cinza', 'Preto, cinza, sumi ou sombra tonalizada.', 0), ('Comics | Anime', 'Cultura pop: filmes, séries, mangás, jogos.', 0), ('Lettering', 'Caligrafia criada pelo artista, sem desenhos.', 0), ('Realismo', 'Reprodução fiel de imagens reais (exceto retrato).', 0), ('Colorido', 'Aplicação, harmonia e tonalidades de cores.', 0), ('Melhor do Evento', 'O grande prêmio da 8ª edição.', 1)]
@@ -136,7 +149,7 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 <div class="pat-cta"><p><b>Sua marca na 8ª edição.</b> Estande, palco, troféus e divulgação para tatuadores e visitantes de todo o Ceará.</p><div class="pat-acoes"><button class="car-pausa" type="button" aria-controls="carrossel" aria-label="Pausar o carrossel"><span></span></button><a class="btn btn-linha" href="{ZAP_PAT}" target="_blank" rel="noopener">Quero patrocinar <span aria-hidden="true">→</span></a></div></div>
 </div></section>
 
-<section class="sec-num" aria-label="A 8ª edição em números"><div class="wrap nums">
+<section class="sec-num tem-ff" aria-label="A 8ª edição em números">{fundo('mesa', 'meio')}<div class="wrap nums">
 <div class="num"><b><span data-conta="8">8</span>ª</b><small>edição da expo</small></div>
 <div class="num"><b data-conta="30">30</b><small>estandes no croqui</small></div>
 <div class="num"><b data-conta="24">24</b><small>categorias no concurso</small></div>
@@ -148,7 +161,9 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 <div class="exps">{''.join(f'<a class="exp rev" href="{h}"><img src="{s}" alt="" loading="lazy"><span class="exp-tag">Canindé Expo</span><div><h3>{t}</h3><p>{d}</p><i></i></div></a>' for h, s, t, d in EXP)}</div>
 </div></section>
 
-<section class="sec-est"><div class="wrap est-grade">
+{faixa('estande29', 'Bastidores da Canindé', 'Agulha ligada <em>o fim de semana inteiro</em>', 'Sábado e domingo de tatuagem ao vivo no Jardineira Park, com concurso, julgamento e premiação no palco.', '<a class="btn btn-ouro" href="croqui.html">Garantir meu estande <span aria-hidden="true">→</span></a>', '62% 40%')}
+
+<section class="sec-est tem-ff">{fundo('dupla', 'dir')}<div class="wrap est-grade">
 <div class="est-txt"><span class="rot"><span data-lote>1º lote</span> · Pix à vista com 5% de desconto</span><h2 class="h2">Escolha seu estande</h2><p>Estande de 3 × 2 m para 2 tatuadores. Fique com ele inteiro ou com uma das vagas. Pague no Pix à vista, com entrada + 3 parcelas no Pix ou no cartão em até 4x.</p><a class="btn btn-ouro" href="croqui.html">Abrir o croqui <span aria-hidden="true">→</span></a></div>
 <article class="setor rev"><span class="setor-tag"><i style="background:#d4a441"></i>Área aberta · estandes 01 a 21</span><div class="setor-pr"><div><small>Estande completo</small><b data-preco="completo"></b><span>Pix <em data-preco="completo" data-fmt="pix"></em></span></div><div><small>Vaga individual</small><b data-preco="individual"></b><span>Pix <em data-preco="individual" data-fmt="pix"></em></span></div></div><a class="btn-txt" href="croqui.html">Ver na planta <span aria-hidden="true">→</span></a></article>
 <article class="setor cl rev"><span class="setor-tag"><i style="background:#4f86c6"></i>Área climatizada · estandes 22 a 31</span><div class="setor-pr"><div><small>Estande completo</small><b data-preco="completo" data-setor="climatizado"></b><span>Pix <em data-preco="completo" data-setor="climatizado" data-fmt="pix"></em></span></div><div><small>Vaga individual</small><b data-preco="individual" data-setor="climatizado"></b><span>Pix <em data-preco="individual" data-setor="climatizado" data-fmt="pix"></em></span></div></div><a class="btn-txt" href="croqui.html">Ver na planta <span aria-hidden="true">→</span></a></article>
@@ -158,6 +173,9 @@ PAGES['index.html'] = head('Canindé Expo Tattoo 2027 · 8ª edição · 26 e 27
 <div class="cab-linha"><div><span class="rot">8ª edição</span><h2 class="h2">Já confirmados</h2></div><a class="btn-txt" href="expositores.html">Ver expositores <span aria-hidden="true">→</span></a></div>
 <div class="confs"><figure class="conf jur"><img src="img/jurados/felipe-freitas.webp" alt="Felipe Freitas" loading="lazy"><figcaption><small>Jurado da 8ª edição</small><b>Felipe Freitas</b><span>Japonês · Taubaté, SP</span><p class="jur-txt">Avalia técnica, criatividade, composição e originalidade nas 24 categorias.</p><a class="btn-txt" href="concurso.html">Ver o concurso <span aria-hidden="true">→</span></a></figcaption></figure>{''.join(f'<figure class="conf"><img src="img/artistas/{f}.webp" alt="Cartaz de artista confirmado: {n}" loading="lazy"><figcaption><small>Artista</small><b>{n}</b><span>{c}</span></figcaption></figure>' for f, n, c in ART)}</div>
 </div></section>
+
+<section class="sec-bast" aria-label="Bastidores das edições anteriores"><div class="wrap"><div class="cab-linha"><div><span class="rot">Edições anteriores</span><h2 class="h2">Bastidores</h2></div><a class="btn-txt" href="{IG}" target="_blank" rel="noopener">Mais no Instagram <span aria-hidden="true">→</span></a></div></div>
+<div class="bast">{''.join(f'<figure class="bf rev"><img src="img/fotos/{f}-sm.webp" srcset="img/fotos/{f}-sm.webp 760w, img/fotos/{f}.webp 1440w" sizes="(max-width:760px) 80vw, 34vw" alt="{c}, em edição anterior da Canindé Expo Tattoo" loading="lazy" style="object-position:{pos}"><figcaption>{c}</figcaption></figure>' for f, c, pos in GAL)}</div></section>
 
 <section class="sec-ing"><div class="wrap"><div class="ing"><div class="brilhos" aria-hidden="true"><i style="left:58%;top:12%;--t:14px;--d:.3s"></i><i style="left:93%;top:20%;--t:18px;--d:1.8s"></i><i style="left:62%;top:82%;--t:11px;--d:2.9s"></i><i style="left:95%;top:76%;--t:13px;--d:1s"></i></div>
 <div class="ing-txt" id="ing-home"><span class="tag">Visitante</span><h2>Ingressos da 8ª edição <em>em breve</em></h2><p>26 e 27 de junho de 2027, no Jardineira Park Hotel. Quer ser avisado quando abrir a venda? Chame a organização no WhatsApp.</p><a class="btn btn-ouro" href="{ZAP_ING}" target="_blank" rel="noopener">Quero ser avisado <span aria-hidden="true">→</span></a></div>
@@ -220,7 +238,7 @@ PAGES['croqui.html'] = head('Croqui oficial dos 30 estandes · Canindé Expo Tat
 <div class="corpo"><figure><img id="tour-img" src="img/mapa-oficial.webp" alt="" loading="lazy"><figcaption id="tour-cap">Mapa do evento</figcaption></figure>
 <div><span class="rot" id="tour-rot">Planta oficial</span><h3 id="tour-h">Os 30 estandes numerados</h3><p class="muted" id="tour-p">A mesma planta publicada pela organização: estandes de 01 a 31 e o 1B, com a entrada pela lateral.</p><ul class="esp" id="tour-l"></ul></div></div>
 </div></section>
-<section class="wrap" id="faq" style="padding:56px 24px 96px;scroll-margin-top:100px"><div class="painel" style="padding:34px"><span class="rot">Tire suas dúvidas</span><h2 class="h3" style="font-size:26px;margin:10px 0 6px;color:#f3ead2">Perguntas frequentes do expositor</h2><p class="muted" style="font-size:14px;margin-bottom:18px">Estande, credenciais, pagamento e o novo calendário.</p>{faq(FAQ_EXP)}</div></section>
+<div class="tem-ff ff-sec">{fundo('concentra', 'esq')}<div class="tem-ff">{fundo('concentra', 'esq')}<section class="wrap" id="faq" style="padding:56px 24px 96px;scroll-margin-top:100px"><div class="painel" style="padding:34px"><span class="rot">Tire suas dúvidas</span><h2 class="h3" style="font-size:26px;margin:10px 0 6px;color:#f3ead2">Perguntas frequentes do expositor</h2><p class="muted" style="font-size:14px;margin-bottom:18px">Estande, credenciais, pagamento e o novo calendário.</p>{faq(FAQ_EXP)}</div></section></div>
 </main>
 <script>
 (function(){{const T=[
@@ -238,10 +256,11 @@ PAGES['expositores.html'] = head('Expositores · escolha seu lugar no croqui · 
 <section class="pg-cab"><div class="wrap"><h1>Escolha seu lugar <em>no croqui</em></h1>
 <p>Toque num estande livre, escolha a <b>vaga individual</b> (<span data-preco="individual"></span>) ou o <b>estande completo</b> (<span data-preco="completo"></span>) e finalize em poucos minutos.</p>
 <div class="passos"><span class="passo"><b>1</b>Toque no estande livre</span><span class="passo"><b>2</b>Escolha vaga ou estande</span><span class="passo"><b>3</b>Pague com Pix (5% off) ou cartão</span></div></div></section>
-<section class="wrap">{croqui_bloco()}</section>
+<section class="wrap" id="mapa" style="scroll-margin-top:100px">{croqui_bloco()}</section>
 <section class="wrap" style="padding-top:28px"><div class="aviso-zap"><div><b>Dúvida sobre estande, localização ou pagamento?</b><p>Fale direto com a organização no WhatsApp.</p></div><a class="btn-verde" href="{ZAP}?text=Ol%C3%A1!%20Tenho%20uma%20d%C3%BAvida%20sobre%20os%20estandes%20da%20Canind%C3%A9%20Expo%20Tattoo." target="_blank" rel="noopener">{I['zap'].replace('<svg', '<svg width=18 height=18')}Atendimento comercial</a></div></section>
 <section class="wrap" style="padding-top:64px"><div class="cab"><span class="rot">8ª edição</span><h2 class="h2" style="margin-top:10px;color:#f3ead2">Artistas confirmados</h2><p class="muted">Anunciados pela organização no Instagram. A lista cresce até junho.</p></div>
 <div class="artistas">{''.join(f'<div class="artista rev"><figure><img src="img/artistas/{f}.webp" alt="Cartaz de artista confirmado: {n}" loading="lazy" width="720" height="900"></figure><b>{n}</b><small>{c}</small></div>' for f, n, c in ART)}</div></section>
+{faixa('fone', 'Seu trabalho em exposição', 'Dois dias de <em>vitrine</em> para a sua arte', 'Tatuadores do Ceará e de outros estados, visitantes circulando entre os estandes e o concurso acontecendo no mesmo salão.', '<a class="btn btn-ouro" href="#mapa">Escolher meu estande <span aria-hidden="true">→</span></a>', '58% 35%')}
 <section class="wrap" style="padding:64px 24px 96px"><div class="painel" style="padding:34px"><span class="rot">Informações para o expositor</span><h2 class="h3" style="font-size:26px;margin:10px 0 18px;color:#f3ead2">Lotes, passo a passo e garantias</h2>{faq([
  ('Tabela de valores e lotes', '<b>1º lote (até 31/01/2027):</b> área aberta, estande R$ 1.400 e vaga R$ 700; área climatizada, estande R$ 1.800 e vaga R$ 900.<br><b>2º lote (até 31/03/2027):</b> área aberta R$ 1.540 / R$ 770; climatizada R$ 1.980 / R$ 990.<br><b>3º lote (até o evento):</b> área aberta R$ 1.680 / R$ 840; climatizada R$ 2.160 / R$ 1.080.<br>Pix à vista com 5% de desconto. Entrada + 3 no Pix e cartão em até 4x com 10% de acréscimo.'),
  ('Passo a passo da reserva e garantia contratual', 'Você escolhe o estande no croqui, preenche os dados do expositor titular e aceita o Contrato do Expositor. No Pix, o espaço fica travado por 24h até a confirmação do banco; depois disso, ele aparece como vendido no mapa e você recebe o código do pedido para acompanhar tudo no Portal do Expositor.'),
@@ -260,8 +279,9 @@ PAGES['concurso.html'] = head('Concurso de tatuagem · 24 categorias · Canindé
 <div class="acoes"><a class="btn btn-ouro" href="croqui.html">Garantir estande para competir</a><a class="btn btn-linha" href="#categorias">Ver categorias</a></div></div></section>
 <section class="wrap"><div class="painel painel-ouro" style="padding:30px"><span class="rot">Premiação oficial</span><h2 class="h3" style="font-size:26px;margin:10px 0 6px;color:#f3ead2">O troféu é a peça da edição</h2><p class="muted" style="margin-bottom:22px">1º, 2º e 3º lugar em cada categoria, mais os brindes dos patrocinadores. Revelação, Melhor de Sábado, Melhor de Domingo e Melhor do Evento premiam só o 1º lugar.</p>
 <div class="premio-grade"><div class="premio rev"><img src="img/historia/2025-trofeu-1.webp" alt="Troféu de 1º lugar" loading="lazy"><div><b>1º lugar</b><small>Troféu dourado · Realismo, 2025</small></div></div><div class="premio rev"><img src="img/historia/2025-trofeu-2.webp" alt="Troféu de 2º lugar" loading="lazy"><div><b>2º lugar</b><small>Troféu prateado · Realismo, 2025</small></div></div><div class="premio rev"><img src="img/historia/2025-trofeu-3.webp" alt="Troféu de 3º lugar" loading="lazy"><div><b>3º lugar</b><small>Troféu bronze · Realismo, 2025</small></div></div></div></div></section>
-<section class="wrap" id="categorias" style="padding-top:56px;scroll-margin-top:100px"><div class="cab"><span class="rot">24 categorias técnicas</span><h2 class="h2" style="margin-top:10px;color:#f3ead2">Categorias e dias de julgamento</h2><p class="muted">Inscrições das 13h às 17h. Julgamento a partir das 19h, com tolerância até as 20h.</p></div>
-<div class="cat-grade"><div class="painel cat-dia"><span class="rot">Sábado · 26/06/2027</span><h3>11 categorias</h3>{catlist(CAT_SAB)}</div><div class="painel cat-dia"><span class="rot">Domingo · 27/06/2027</span><h3>13 categorias</h3>{catlist(CAT_DOM)}</div></div></section>
+<div class="tem-ff">{fundo('dupla', 'dir')}<section class="wrap" id="categorias" style="padding:56px 24px 72px;scroll-margin-top:100px"><div class="cab"><span class="rot">24 categorias técnicas</span><h2 class="h2" style="margin-top:10px;color:#f3ead2">Categorias e dias de julgamento</h2><p class="muted">Inscrições das 13h às 17h. Julgamento a partir das 19h, com tolerância até as 20h.</p></div>
+<div class="cat-grade"><div class="painel cat-dia"><span class="rot">Sábado · 26/06/2027</span><h3>11 categorias</h3>{catlist(CAT_SAB)}</div><div class="painel cat-dia"><span class="rot">Domingo · 27/06/2027</span><h3>13 categorias</h3>{catlist(CAT_DOM)}</div></div></section></div>
+{faixa('desenho', 'Julgamento ao vivo', 'Cada traço <em>conta ponto</em>', 'Técnica, criatividade, composição e originalidade avaliadas no salão, com resultado no palco a partir das 19h.', '<a class="btn btn-ouro" href="croqui.html">Garantir estande para competir <span aria-hidden="true">→</span></a>', '55% 40%')}
 <section class="wrap" style="padding-top:56px"><div class="painel" style="padding:30px"><span class="rot">Regras do julgamento</span><h2 class="h3" style="font-size:26px;margin:10px 0 20px;color:#f3ead2">Critérios oficiais e transparência</h2>
 <div class="criterios"><article><small>Critério A</small><h4>Técnica</h4><p>Traço, sombra, aplicação de cor e acabamento.</p></article><article><small>Critério B</small><h4>Criatividade</h4><p>Ideia, autoria e solução do tema.</p></article><article><small>Critério C</small><h4>Composição</h4><p>Encaixe no corpo, leitura e equilíbrio.</p></article><article><small>Critério D</small><h4>Originalidade</h4><p>O que o trabalho traz de próprio.</p></article></div>
 <h3 class="h3" style="margin:30px 0 8px;color:#f3ead2">Regras gerais</h3><ul class="regras"><li>Para concorrer, credencial e pulseira são obrigatórias e são apresentadas na hora da inscrição.</li><li>Inscrições das 13h às 17h de cada dia.</li><li>O julgamento começa às 19h, com tolerância até as 20h.</li><li>Premiação de 1º, 2º e 3º lugar em todas as categorias, exceto Revelação, Melhor de Sábado e Melhor de Domingo (só 1º lugar).</li><li>Em Melhor de Sábado e Melhor de Domingo, o trabalho é iniciado e finalizado no dia da categoria.</li><li>O artista não concorre na mesma categoria com mais de um trabalho.</li><li>Série de Desenhos premia 1º e 2º lugar.</li><li>O mesmo trabalho não concorre em mais de uma categoria.</li></ul></div></section>
@@ -395,5 +415,6 @@ legal('termos.html', 'Termos de Uso', 'Termos de uso do site.', '''
 
 os.makedirs('.', exist_ok=True)
 for k, v in PAGES.items():
+    if k in PG_FOTO: v = v.replace('class="pg-cab"', f'class="pg-cab f-{PG_FOTO[k]}"', 1)
     io.open(k, 'w', encoding='utf-8', newline='\n').write(v)
 print('ok', len(PAGES), 'páginas')

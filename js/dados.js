@@ -50,6 +50,12 @@ window.SETORES = {
   [['07', 1058], ['06', 1143], ['05', 1228]].forEach(([n, y]) => L.push(R(n, 553, y, 609, y + 80, 'entrada')));
   // setor de venda pelo número: 01–21 área aberta, 22–31 climatizada; o 1B fica reservado pela organização
   L.forEach(e => { e.setor = e.id === '1B' ? 'especial' : (parseInt(e.id, 10) <= 21 ? 'aberto' : 'climatizado') });
+  // estande de teste do Mercado Pago (R$ 5): só existe no link checkout.html?estande=TESTE, nunca no croqui
+  if (/[?&]estande=TESTE(&|$)/.test(location.search)) {
+    L.push({ id: 'TESTE', x: 0, y: 0, w: 0, h: 0, setor: 'teste' });
+    SETORES.teste = { nome: 'Teste interno', cor: '#8a8a8a' };
+    EXPO.setores.teste = { nome: 'Teste interno', completo: 500, individual: 300 };
+  }
   window.ESTANDES = L;
 })();
 

@@ -118,3 +118,22 @@
     });
   }
 })();
+
+/* v4 (12/12/2026): parallax leve nas faixas de foto (só onde há movimento permitido) */
+(function () {
+  const imgs = [...document.querySelectorAll('[data-px]')];
+  if (!imgs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let pend = false;
+  const mede = () => {
+    pend = false;
+    const vh = innerHeight;
+    imgs.forEach(im => {
+      const r = im.parentNode.parentNode.getBoundingClientRect();
+      if (r.bottom < -100 || r.top > vh + 100) return;
+      const p = (r.top + r.height / 2 - vh / 2) / (vh + r.height); // -0,5 a 0,5
+      im.style.transform = `translate3d(0,${(p * -12).toFixed(2)}%,0)`;
+    });
+  };
+  addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(mede) } }, { passive: true });
+  addEventListener('resize', mede); mede();
+})();
