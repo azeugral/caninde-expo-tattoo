@@ -896,3 +896,49 @@ body::after{content:"";position:fixed;inset:-60%;z-index:90;pointer-events:none;
 @media(max-width:760px){.pg-cab.f-mesa{background-image:linear-gradient(0deg,rgba(11,10,9,.96) 30%,rgba(11,10,9,.7)),url(../img/fotos/mesa-sm.webp)}.pg-cab.f-estande29{background-image:linear-gradient(0deg,rgba(11,10,9,.96) 30%,rgba(11,10,9,.7)),url(../img/fotos/estande29-sm.webp)}.pg-cab.f-lettering{background-image:linear-gradient(0deg,rgba(11,10,9,.96) 30%,rgba(11,10,9,.7)),url(../img/fotos/lettering-sm.webp)}.pg-cab.f-oculos{background-image:linear-gradient(0deg,rgba(11,10,9,.96) 30%,rgba(11,10,9,.7)),url(../img/fotos/oculos-sm.webp)}.pg-cab.f-ringlight{background-image:linear-gradient(0deg,rgba(11,10,9,.96) 30%,rgba(11,10,9,.7)),url(../img/fotos/ringlight-sm.webp)}.pg-cab.f-bone{background-image:linear-gradient(0deg,rgba(11,10,9,.96) 30%,rgba(11,10,9,.7)),url(../img/fotos/bone-sm.webp)}.pg-cab.f-foco{background-image:linear-gradient(0deg,rgba(11,10,9,.96) 30%,rgba(11,10,9,.7)),url(../img/fotos/foco-sm.webp)}}
 section.wrap+.faixa-foto{margin-top:72px}
 @media(max-width:980px){.ck .resumo{top:0}}
+
+/* v5: auditoria de simetria e responsividade (12/12) */
+/* menu mobile: botões com o próprio preenchimento, texto centrado e legível; menu cobre a tela toda */
+@media(max-width:980px){
+  .nav.aberto ul{min-height:calc(100dvh - 74px);max-height:calc(100dvh - 74px);overflow-y:auto;overscroll-behavior:contain}
+  .nav.aberto ul .m-cta{margin-top:14px}
+  .nav.aberto ul .m-cta+.m-cta{margin-top:10px}
+  .nav.aberto ul .m-cta a{display:flex;justify-content:center;text-align:center;padding:17px 20px;font-size:16px;letter-spacing:.07em;border:0}
+  .nav.aberto ul .m-cta .btn-ouro{color:#120e07}
+  .nav.aberto ul .m-cta .btn-linha{color:#ebe5d8;box-shadow:inset 0 0 0 1.5px rgba(235,229,216,.85)}
+}
+@media(max-width:520px){.nav.aberto ul{min-height:calc(100dvh - 66px);max-height:calc(100dvh - 66px)}}
+
+/* artistas: colunas sempre iguais, mesmo com @ comprido */
+.artistas{grid-template-columns:repeat(4,minmax(0,1fr))}
+.artista{min-width:0}
+.artista b{overflow-wrap:anywhere;line-height:1.25}
+@media(max-width:900px){.artistas{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.artista b{font-size:14px}.artista small{font-size:12.5px}}
+
+/* confirmados da home: nome inteiro, sem reticências */
+.conf b{white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+.conf figcaption{flex:1}
+@media(max-width:600px){.conf b{font-size:13.5px}}
+
+/* acordeões: número sempre alinhado com a pergunta */
+.faq summary .n{flex:none;width:26px;align-self:center}
+
+/* checkout: rádio na mesma linha do título em todas as opções */
+.pag .l1{display:grid;grid-template-columns:17px minmax(0,1fr);column-gap:12px;row-gap:8px;align-items:center}
+.pag .selo-v{grid-column:2;justify-self:start;margin-left:0}
+.pag .selo-v:empty{display:none!important}
+.pag-top{flex-wrap:wrap}
+
+/* celular: botões de topo de página e passos com a mesma largura */
+@media(max-width:620px){
+  .pg-cab .acoes{flex-direction:column;align-items:stretch}
+  .pg-cab .acoes .btn{width:100%}
+  .passos{flex-direction:column;align-items:stretch;gap:10px}
+  .passo{width:100%}
+  .tour .abas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tour .abas button{padding:11px 8px;text-align:center}
+  .mapa-box .topo-mapa .rot{flex-wrap:wrap;row-gap:2px;width:100%}
+  .zoom{width:100%}
+  .zoom button[data-z="0"]{flex:1}
+  .ff-txt .btn,.ing-txt .btn{width:100%}
+}
