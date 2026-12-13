@@ -1,5 +1,5 @@
 // Divulgação oficial: link pessoal (divulgacao.html?c=TOKEN) enviado pela organização.
-// O cartaz é montado aqui mesmo, num canvas, na moldura oficial (img/divulgacao). As lâminas saem em 1080x1350
+// O cartaz é montado aqui mesmo, num canvas, na moldura oficial (img/divulgacao). As lâminas saem em 1080x1920 (formato vertical da moldura oficial)
 // e vão para o servidor da LRGZ, que entrega o carrossel pronto no painel do Ralado.
 (function () {
   const $ = s => document.querySelector(s);
@@ -11,9 +11,9 @@
   const app = $('#dv-app'), aviso = $('#dv-aviso');
   const F = $('#dv-form');
   const cv = $('#dv-cartaz'), cx = cv.getContext('2d');
-  const W = 1122, H = 1402, OUT_W = 1080, OUT_H = 1350;
-  const JAN = { x: 239, y: 333, w: 647, h: 640 };                 // janela da foto (a fita cobre a borda de baixo)
-  const DATA = ['26 E 27 DE JUNHO', 'CANINDÉ-CE · 2027'];   // um de cada lado do ornamento central da barra
+  const W = 1080, H = 1920, OUT_W = 1080, OUT_H = 1920;
+  let JAN = { x: 229, y: 351, w: 626, h: 956 };                    // janela da foto (vem do geo; a fita cobre a borda de baixo)
+  const DATA = '26 E 27 DE JUNHO · CANINDÉ-CE · 2027';      // na barra de pergaminho
   const FITA = { especial: 'PRESENÇA ESPECIAL', jurado: ['JURADO CONFIRMADO', 'JURADA CONFIRMADA'], colaborador: 'COLABORADOR' };
   const TOPO_LEG = { artista: '🔥 ARTISTA CONFIRMADO', especial: '⭐ PRESENÇA ESPECIAL', jurado: '⚖️ JURADO CONFIRMADO', colaborador: '🤝 COLABORADOR CONFIRMADO' };
   const GEN = { ELE: { o: 'o', dele: 'dele', bem: 'bem-vindo', ju: 'jurado', conf: 'confirmado' }, ELA: { o: 'a', dele: 'dela', bem: 'bem-vinda', ju: 'jurada', conf: 'confirmada' }, ESTUDIO: { o: 'o', dele: 'do estúdio', bem: 'bem-vindos', ju: 'jurado', conf: 'confirmado' } };
@@ -65,26 +65,22 @@
   }
 
   // ---------------- cartaz ----------------
-  function topoFita(x) {
-    const p = geo.fita.topo;
-    if (x <= p[0][0]) return p[0][1];
-    for (let i = 1; i < p.length; i++) if (x <= p[i][0]) { const [x0, y0] = p[i - 1], [x1, y1] = p[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0) }
-    return p[p.length - 1][1];
-  }
-  // mesmo desenho da faixa original: letra alta e condensada (Bitter Black a 70% de largura), centrada na faixa,
-  // cada letra girando com o arco. Se o texto não couber, aperta a largura até 80% e só então diminui o corpo.
+  const poli = (k, x) => k[0] * x * x + k[1] * x + k[2];
+  // mesmo desenho da faixa original "PRESENÇA CONFIRMADA": Bitter Black condensada, letra a letra sobre a curva
+  // da linha de base da faixa (medida na arte), centrada no meio das letras originais
   function textoNaFita(c, txt) {
-    let tam = 84, sx = 0.7;
-    const esp = ch => ch === ' ' ? 14 : 4;
-    const larg = () => { c.font = `900 ${tam}px Fita`; return [...txt].reduce((s, ch) => s + c.measureText(ch).width * sx + esp(ch), -4) };
-    while (larg() > 592 && sx > 0.56) sx -= 0.01;
-    while (larg() > 592 && tam > 40) tam -= 2;
-    let x = 564 - larg() / 2;
+    const f = geo.fita, cx = (f.x0 + f.x1) / 2, max = (f.x1 - f.x0) + 4;
+    let tam = Math.round(f.altura / 0.6), sx = 0.64;
+    const esp = ch => ch === ' ' ? tam * 0.16 : tam * 0.045;
+    const larg = () => { c.font = `900 ${tam}px Fita`; return [...txt].reduce((s, ch) => s + c.measureText(ch).width * sx + esp(ch), 0) - esp('x') };
+    while (larg() > max && sx > 0.5) sx -= 0.01;
+    while (larg() > max && tam > 30) tam -= 2;
+    let x = cx - larg() / 2;
     c.fillStyle = '#1f0c02'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     for (const ch of txt) {
       const wch = c.measureText(ch).width * sx, mx = x + wch / 2;
-      const ang = Math.atan2(topoFita(mx + 6) - topoFita(mx - 6), 12);
-      c.save(); c.translate(mx, topoFita(mx) + 73 - (84 - tam) * 0.35); c.rotate(ang); c.scale(sx, 1); c.fillText(ch, 0, 0); c.restore();
+      const ang = Math.atan(2 * f.base[0] * mx + f.base[1]);
+      c.save(); c.translate(mx, poli(f.base, mx) + 2); c.rotate(ang); c.scale(sx, 1); c.fillText(ch, 0, 0); c.restore();
       x += wch + esp(ch);
     }
   }
@@ -107,30 +103,31 @@
     c.drawImage(tipo === 'artista' ? molduras.cheia : molduras.fita, 0, 0, W, H);
     if (tipo !== 'artista') { const t = FITA[tipo]; textoNaFita(c, Array.isArray(t) ? t[F.genero.value === 'ELA' ? 1 : 0] : t) }
 
-    // nome (dourado) no painel escuro
+    // nome (dourado) e cidade • UF no painel escuro
+    const P = geo.painel, B = geo.barra, mx = (P.x0 + P.x1) / 2;
     const nome = (F.nome.value.trim() || info?.nome || 'SEU NOME').toUpperCase();
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    const tam = ajustar(c, nome, '#px Sancreek', 800, 60);
-    const g = c.createLinearGradient(0, 1178 - tam, 0, 1178);
+    const yN = P.y0 + 86;
+    const tam = ajustar(c, nome, '#px Sancreek', P.x1 - P.x0 - 70, 70);
+    const g = c.createLinearGradient(0, yN - tam, 0, yN);
     g.addColorStop(0, '#fff1b8'); g.addColorStop(.45, '#e9b94a'); g.addColorStop(1, '#a8701f');
-    c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(nome, 561, 1176);
-    c.fillStyle = g; c.fillText(nome, 561, 1176);
+    c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(nome, mx, yN);
+    c.fillStyle = g; c.fillText(nome, mx, yN);
 
-    // cidade • UF com a bandeira
     const cid = `${(F.cidade.value.trim() || 'CIDADE').toUpperCase()} • ${F.uf.value}`;
-    const esp = 2.5;
-    ajustar(c, cid, '600 #px Oswald', 640, 28);
+    const esp = 2.5, yC = P.y1 - 26;
+    ajustar(c, cid, '600 #px Oswald', P.x1 - P.x0 - 200, 30);
     const band = bandeiras[F.uf.value];
-    const bw = band ? 46 : 0, gap = band ? 14 : 0;
-    const tw = espacado(c, cid, esp), x0 = 561 - (bw + gap + tw) / 2;
-    if (band) { c.fillStyle = '#c9a24a'; c.fillRect(x0 - 1.5, 1194.5, bw + 3, 33); c.drawImage(band, x0, 1196, bw, 30) }
-    c.fillStyle = '#efe2bf'; c.textAlign = 'left'; escreverEspacado(c, cid, x0 + bw + gap, 1221, esp);
+    const bw = band ? 48 : 0, gap = band ? 14 : 0;
+    const tw = espacado(c, cid, esp), x0 = mx - (bw + gap + tw) / 2;
+    if (band) { c.fillStyle = '#c9a24a'; c.fillRect(x0 - 1.5, yC - 28.5, bw + 3, 35); c.drawImage(band, x0, yC - 27, bw, 32) }
+    c.fillStyle = '#efe2bf'; c.textAlign = 'left'; escreverEspacado(c, cid, x0 + bw + gap, yC, esp);
 
-    // data na barra dourada
+    // data na barra de pergaminho
     c.textAlign = 'center'; c.fillStyle = '#2a1906';
-    const td = Math.min(ajustar(c, DATA[0], '#px Sancreek', 330, 30), ajustar(c, DATA[1], '#px Sancreek', 330, 30));
+    const td = ajustar(c, DATA, '#px Sancreek', B.x1 - B.x0 - 90, 40);
     c.font = `${td}px Sancreek`;
-    c.fillText(DATA[0], 336, 1334); c.fillText(DATA[1], 786, 1334);
+    c.fillText(DATA, (B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2 + td * 0.36);
     c.setTransform(1, 0, 0, 1, 0, 0);
   }
   const redesenhar = () => { desenhar(cx, 1) };
@@ -147,12 +144,12 @@
     obras.forEach((o, i) => {
       const d = document.createElement('div'); d.className = 'dv-obra';
       d.innerHTML = `<div class="ln"><span>LÂMINA ${String(i + 2).padStart(2, '0')}</span><div><button type="button" data-a="esq" aria-label="Mover para antes">‹</button><button type="button" data-a="dir" aria-label="Mover para depois">›</button><button type="button" data-a="tira" aria-label="Remover">×</button></div></div>`;
-      const c = document.createElement('canvas'); c.width = 432; c.height = 540; d.insertBefore(c, d.firstChild);
+      const c = document.createElement('canvas'); c.width = 360; c.height = 640; d.insertBefore(c, d.firstChild);
       const z = document.createElement('input'); z.type = 'range'; z.min = 1; z.max = 3; z.step = .01; z.value = o.z; z.setAttribute('aria-label', 'Zoom');
       d.appendChild(z);
-      const pinta = () => desenharObra(o, c.getContext('2d'), 432, 540);
-      arrastavel(c, o, 432, 540, pinta);
-      z.addEventListener('input', () => { o.z = +z.value; prender(o, 432, 540); pinta() });
+      const pinta = () => desenharObra(o, c.getContext('2d'), 360, 640);
+      arrastavel(c, o, 360, 640, pinta);
+      z.addEventListener('input', () => { o.z = +z.value; prender(o, 360, 640); pinta() });
       d.querySelector('[data-a=esq]').onclick = () => { if (i) { [obras[i - 1], obras[i]] = [obras[i], obras[i - 1]]; listarObras(); legenda() } };
       d.querySelector('[data-a=dir]').onclick = () => { if (i < obras.length - 1) { [obras[i + 1], obras[i]] = [obras[i], obras[i + 1]]; listarObras(); legenda() } };
       d.querySelector('[data-a=tira]').onclick = () => { obras.splice(i, 1); listarObras(); legenda() };
@@ -220,11 +217,11 @@
     try {
       const [r, g, cheia, fita] = await Promise.all([
         EXEMPLO ? { tipo: EXEMPLO, nome: '', dados: {}, status: 'aguardando', exemplo: true } : fetch(`${API}/divulgacao/${encodeURIComponent(token)}`, { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.erro || 'Link inválido.'); return j }),
-        fetch('img/divulgacao/geo.json').then(x => x.json()),
-        carregar('img/divulgacao/moldura.png'), carregar('img/divulgacao/moldura-fita.png'),
+        fetch('img/divulgacao/geo-story.json').then(x => x.json()),
+        carregar('img/divulgacao/moldura-story.webp'), carregar('img/divulgacao/moldura-story-fita.webp'),
         document.fonts.load('60px Sancreek'), document.fonts.load('900 60px Fita'), document.fonts.load('600 28px Oswald'),
       ]);
-      info = r; geo = g; molduras = { cheia, fita };
+      info = r; geo = g; JAN = g.janela; molduras = { cheia, fita };
     } catch (x) { return msg('Link indisponível', esc(x.message)) }
     if (info.status === 'postado') return msg('Já está no ar!', 'O seu material já foi postado no Instagram oficial. Obrigado por fazer parte da 8ª Canindé Expo Tattoo! Para trocar alguma coisa, fale com a organização.');
 

@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '27'  # versão dos assets (cache)
+V = '29'  # versão dos assets (cache)
 DOMINIO = 'https://canindeexpotattoo.com.br'  # site no Cloudflare Pages: URLs curtas (/croqui), canonical e sitemap
 FECHADAS = {'checkout.html', 'portal.html', 'divulgacao.html'}  # fora do Google
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
@@ -42,7 +42,7 @@ def head(titulo, desc, pag):
 <body>
 <div class="barra-ouro" aria-hidden="true"></div>
 <header class="nav"><div class="wrap">
-<a class="marca" href="index.html" aria-label="Canindé Expo Tattoo, início"><img class="lg" src="img/logo-expo-sm.webp?v={V}" alt="Expo Tattoo Canindé" width="640" height="253"></a>
+<a class="marca" href="index.html" aria-label="Canindé Expo Tattoo, início"><img class="lg" src="img/logo-expo-sm.webp?v={V}" alt="Expo Tattoo Canindé" width="640" height="291"></a>
 <ul><li><a href="index.html"{" class=on" if pag == "index.html" else ""}>Início</a></li>{links}<li class="m-cta"><a class="btn btn-ouro btn-bloco" href="croqui.html">Garantir meu estande</a></li><li class="m-cta"><a class="btn btn-linha btn-bloco" href="portal.html">Portal do Expositor</a></li></ul>
 <div class="nav-dir"><a class="ico" href="{IG}" target="_blank" rel="noopener" aria-label="Instagram da expo">{I['ig']}</a><a class="ico" href="portal.html" aria-label="Portal do Expositor" title="Portal do Expositor">{I['lock']}</a>
 <a class="btn btn-ouro cta" href="croqui.html">Garantir estande <span aria-hidden="true">→</span></a></div>
@@ -55,7 +55,7 @@ def foot(scripts=''):
     return f'''<footer class="rodape tem-ff">{fundo('fone', 'meio')}<div class="wrap">
 <div class="rod-orn" aria-hidden="true"><i></i><img src="img/selo.webp" alt="" width="64" height="64"><i></i></div>
 <div class="grade">
-<div><a class="marca" href="index.html"><img class="lg" src="img/logo-expo-sm.webp?v={V}" alt="Expo Tattoo Canindé" width="640" height="253"></a>
+<div><a class="marca" href="index.html"><img class="lg" src="img/logo-expo-sm.webp?v={V}" alt="Expo Tattoo Canindé" width="640" height="291"></a>
 <p class="rod-sub">8ª edição · 26 e 27 de junho de 2027</p>
 <p class="rod-loc">{I['pin']}Jardineira Park Hotel · BR-020, Km 305, Jubaia · Canindé-CE</p>
 <p class="rod-loc">Realização: <a class="realiz" href="https://azeugral.github.io/ralado-tattoo/" target="_blank" rel="noopener">Ralado Tattoo Studio</a></p></div>
@@ -437,7 +437,7 @@ PAGES['divulgacao.html'] = head('Divulgação oficial · Canindé Expo Tattoo 20
 <div class="dv-zoom" id="dv-zoom-box" hidden><span>Zoom</span><input type="range" id="dv-zoom" min="1" max="3" step="0.01" value="1"><button type="button" class="btn-txt" id="dv-centro">Centralizar</button></div>
 </div>
 
-<div class="painel"><span class="etapa">3 · Seus melhores trabalhos (<b id="dv-n">0</b>/6)</span><p class="sub">De 2 a 5 fotos limpas, uma tatuagem por foto (máximo 6). Cada uma vira uma lâmina 4:5: arraste para enquadrar e mude a ordem nas setas.</p>
+<div class="painel"><span class="etapa">3 · Seus melhores trabalhos (<b id="dv-n">0</b>/6)</span><p class="sub">De 2 a 5 fotos limpas, uma tatuagem por foto (máximo 6). Cada uma vira uma lâmina vertical 9:16: arraste para enquadrar e mude a ordem nas setas.</p>
 <label class="dv-arq"><input type="file" id="dv-obras" accept="image/jpeg,image/png,image/webp,image/heic,image/*" multiple><span>Adicionar fotos</span><small>JPG, PNG ou WebP</small></label>
 <div class="dv-obras" id="dv-lista"></div>
 </div>
@@ -449,7 +449,7 @@ PAGES['divulgacao.html'] = head('Divulgação oficial · Canindé Expo Tattoo 20
 <p class="erro-geral" id="dv-erro"></p><button class="btn-ck" id="dv-btn">Enviar material →</button>
 <p class="sub" style="margin-top:12px;font-size:13px">Dúvidas? <a class="link-seta" href="{ZAP}" target="_blank" rel="noopener">Fale com a organização no WhatsApp</a></p></div>
 </form>
-<aside class="dv-prev"><div class="dv-cola"><span class="rot">Prévia ao vivo · cartaz 4:5</span><canvas id="dv-cartaz" width="1122" height="1402" aria-label="Prévia do cartaz"></canvas><p class="dv-dica" id="dv-dica">Escolha a sua foto para ver o cartaz.</p></div></aside>
+<aside class="dv-prev"><div class="dv-cola"><span class="rot">Prévia ao vivo · cartaz 9:16</span><canvas id="dv-cartaz" width="1080" height="1920" aria-label="Prévia do cartaz"></canvas><p class="dv-dica" id="dv-dica">Escolha a sua foto para ver o cartaz.</p></div></aside>
 </section>
 </main>
 """ + foot(f'<script src="js/divulgacao.js?v={V}"></script>')

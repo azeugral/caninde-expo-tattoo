@@ -26,7 +26,7 @@ input,select,textarea{font:inherit}
 .nav{position:sticky;top:0;z-index:50;background:rgba(11,10,9,.88);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.07)}
 .nav .wrap{display:flex;align-items:center;height:74px;gap:26px;max-width:1400px}
 .marca{display:flex;align-items:center;gap:12px;flex-shrink:0}
-.marca .lg{height:50px;width:auto;max-width:none}
+.marca .lg{height:56px;width:auto;max-width:none}
 .nav ul{list-style:none;display:flex;gap:26px;margin:0 auto;align-items:center}
 .nav ul a{font-family:var(--f-cond);text-transform:uppercase;letter-spacing:.05em;font-size:15px;font-weight:500;color:#bdb6a6;padding:8px 0;border-bottom:2px solid transparent;transition:color .15s,border-color .15s}
 .nav ul a:hover{color:#fff}
@@ -50,7 +50,7 @@ input,select,textarea{font:inherit}
   .nav.aberto ul .m-cta .btn-linha{color:#ebe5d8}
 }
 .nav ul .m-cta{display:none}
-@media(max-width:520px){.marca .lg{height:36px}.nav .wrap{height:66px}.nav.aberto ul{top:66px}}
+@media(max-width:520px){.marca .lg{height:42px}.nav .wrap{height:66px}.nav.aberto ul{top:66px}}
 
 /* botões: canto cortado, sem arredondado */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--f-cond);font-weight:600;text-transform:uppercase;letter-spacing:.07em;font-size:15px;padding:15px 26px;transition:background .15s,color .15s,transform .12s;white-space:nowrap;clip-path:var(--corte)}
@@ -248,7 +248,7 @@ h1,h2,h3,h4{font-family:var(--f-disp);font-weight:400;line-height:1.08;letter-sp
 .rod-orn i:first-child{transform:scaleX(-1)}
 .rod-orn img{flex:none;width:64px;height:64px;border-radius:50%;box-shadow:0 0 0 1px var(--ouro-esc)}
 .rodape .grade{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.2fr;gap:40px;padding-bottom:40px}
-.rodape .marca .lg{height:50px}
+.rodape .marca .lg{height:64px}
 .rod-sub{font-family:var(--f-cond);text-transform:uppercase;letter-spacing:.12em;font-size:13px;color:#bdb6a6;margin-top:14px}
 .rod-loc{display:flex;gap:8px;align-items:flex-start;font-size:14px;color:#a8a194;margin-top:10px}
 .rod-loc svg{width:15px;height:15px;flex-shrink:0;margin-top:3px}
@@ -981,7 +981,7 @@ section.wrap+.faixa-foto{margin-top:72px}
 .dv-zoom input{flex:1;accent-color:var(--ouro)}
 .dv-obras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
 .dv-obra{position:relative;border:1px solid rgba(212,164,65,.3);background:#0b0a09}
-.dv-obra canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;cursor:grab;touch-action:none}
+.dv-obra canvas{display:block;width:100%;height:auto;aspect-ratio:9/16;cursor:grab;touch-action:none}
 .dv-obra .ln{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-family:var(--f-cond);font-size:12px;color:#d8c79c;letter-spacing:.08em}
 .dv-obra .ln div{display:flex;gap:4px}
 .dv-obra button{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);color:#efe6cf;width:28px;height:28px;cursor:pointer;font-size:14px;line-height:1}
@@ -989,7 +989,7 @@ section.wrap+.faixa-foto{margin-top:72px}
 .dv-obra input[type=range]{width:calc(100% - 16px);margin:0 8px 8px;accent-color:var(--ouro)}
 .dv-prev{position:sticky;top:96px}
 .dv-cola{display:grid;gap:12px}
-#dv-cartaz{width:100%;height:auto;aspect-ratio:4/5;display:block;border:1px solid rgba(212,164,65,.4);box-shadow:0 30px 60px rgba(0,0,0,.5);cursor:grab;touch-action:none;background:#05080a}
+#dv-cartaz{width:100%;height:auto;aspect-ratio:9/16;display:block;border:1px solid rgba(212,164,65,.4);box-shadow:0 30px 60px rgba(0,0,0,.5);cursor:grab;touch-action:none;background:#05080a}
 #dv-cartaz.arrasta{cursor:grabbing}
 .dv-dica{font-size:13px;color:#a9b3b5;text-align:center;margin:0}
 .dv-msg{text-align:center;padding:48px 28px;margin-bottom:96px}
@@ -1118,3 +1118,4 @@ section.wrap+.faixa-foto{margin-top:72px}
 .ok-divulga{margin-top:22px;border:1px solid var(--ouro);background:linear-gradient(180deg,rgba(217,168,62,.12),rgba(217,168,62,.03));padding:22px 24px;display:grid;gap:10px}
 .ok-divulga h3{font-family:var(--f-disp);font-weight:400;text-transform:uppercase;font-size:26px;line-height:1.05;color:#f3ead2}
 .ok-divulga p{font-size:14px;color:#cfc8b6;line-height:1.55}
+#dv-cartaz{max-height:calc(100vh - 150px);width:auto;max-width:100%;margin:0 auto}
