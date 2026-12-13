@@ -1115,3 +1115,6 @@ section.wrap+.faixa-foto{margin-top:72px}
 .dv-tipos a.on{background:var(--ouro);border-color:var(--ouro);color:#1b1207}
 /* letra da faixa do cartaz (mesmo desenho da faixa original "PRESENÇA CONFIRMADA", condensada no canvas) */
 @font-face{font-family:"Fita";src:url(../fonts/Bitter-Black-latin.woff2) format("woff2");font-weight:100 900;font-display:block}
+.ok-divulga{margin-top:22px;border:1px solid var(--ouro);background:linear-gradient(180deg,rgba(217,168,62,.12),rgba(217,168,62,.03));padding:22px 24px;display:grid;gap:10px}
+.ok-divulga h3{font-family:var(--f-disp);font-weight:400;text-transform:uppercase;font-size:26px;line-height:1.05;color:#f3ead2}
+.ok-divulga p{font-size:14px;color:#cfc8b6;line-height:1.55}

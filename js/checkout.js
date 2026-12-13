@@ -203,7 +203,7 @@ Reservas.pronto.then(function () {
     const confere = manual => {
       if (r.api) {
         fetch(`${EXPO.api}/reservas/${r.codigo}${manual ? '?agora=1' : ''}`, { cache: 'no-store' }).then(x => x.json()).then(j => {
-          if (j.status === 'pago' || j.status === 'sinal') { const a = Reservas.atualizar(r.codigo, { status: j.status, pagoEm: Date.now() }); ok(a || { status: j.status }) }
+          if (j.status === 'pago' || j.status === 'sinal') { const a = Reservas.atualizar(r.codigo, { status: j.status, pagoEm: Date.now() }); ok(Object.assign({}, a || { status: j.status }, { divulgacao: j.divulgacao })) }
           else if (j.status === 'expirado' || j.status === 'cancelado') { clearInterval(t); if (msgEl) msgEl.textContent = 'O prazo desta reserva acabou e o espaço foi liberado. Faça uma nova reserva no croqui.' }
           else if (manual && msgEl) msgEl.textContent = 'Ainda não identificamos o crédito. O radar tenta de novo em instantes.';
         }).catch(() => { if (manual && msgEl) msgEl.textContent = 'Sem conexão agora. O radar tenta de novo em instantes.' });
@@ -229,7 +229,8 @@ Reservas.pronto.then(function () {
       <div class="ln"><span>${quit ? 'Valor pago:' : '1ª parcela paga (entrada):'}</span><b>${brl(quit ? r.total : r.entrada)}</b></div>${quit ? '' : `<div class="ln"><span>Saldo restante (${EXPO.parcelasPix - 1} parcelas mensais no Pix):</span><b>${brl(r.total - r.entrada)}</b></div>`}
       <div class="ln"><span>Evento:</span><b>${EXPO.local} · ${EXPO.datas}</b></div></div>
       <div class="ok-codigo"><span>Código do pedido</span><b>${esc(r.codigo)}</b><small>Guarde este código (tire um print). Com ele e o e-mail <b>${esc(r.email)}</b> você acompanha a reserva no Portal do Expositor, de qualquer aparelho.</small></div>
-      <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap"><a class="btn btn-ouro" href="croqui.html?estande=${r.estande}">Ver no croqui</a><a class="btn btn-linha" style="color:#efe6cf" href="portal.html" id="ir-portal">Portal do Expositor</a></div>`;
+      ${r.divulgacao ? `<div class="ok-divulga"><span class="rot">Próximo passo · divulgação</span><h3>Monte o seu cartaz de artista confirmado</h3><p>Mande a sua foto e os seus melhores trabalhos: o cartaz sai na hora, na moldura oficial, e vai direto para a organização postar no Instagram da expo em collab com você. Leva 2 minutos. O link também foi para o seu e-mail.</p><a class="btn btn-ouro btn-bloco" href="${esc(r.divulgacao)}">Montar meu cartaz agora</a></div>` : ''}
+      <div style="display:flex;gap:12px;margin-top:22px;flex-wrap:wrap"><a class="btn ${r.divulgacao ? 'btn-linha' : 'btn-ouro'}" ${r.divulgacao ? 'style="color:#efe6cf" ' : ''}href="croqui.html?estande=${r.estande}">Ver no croqui</a><a class="btn btn-linha" style="color:#efe6cf" href="portal.html" id="ir-portal">Portal do Expositor</a></div>`;
     const ir = $('#ir-portal');
     if (ir) ir.addEventListener('click', () => { try { sessionStorage.setItem('portal-dados', JSON.stringify({ email: r.email, codigo: r.codigo })) } catch (e) {} });
   }
@@ -245,7 +246,7 @@ Reservas.pronto.then(function () {
       const r = Object.assign({ nome: local.nome || 'Expositor', email: local.email || 'o seu e-mail', setor: SETORES[ESTANDES.find(x => x.id === j.estande).setor].nome }, local,
         { codigo: j.codigo, estande: j.estande, tipo: j.tipo, vaga: j.vaga, pag: j.forma, valor: j.valor, total: j.total, entrada: j.forma === 'parcelado' ? j.cobrar_agora : null, pixCopia: j.pix && j.pix.copia, link: j.link, api: true });
       est = j.estande; tipo = j.tipo; if (j.vaga) vaga = j.vaga; pag = j.forma; ajusta();
-      if (j.status === 'pago' || j.status === 'sinal') { Reservas.atualizar(j.codigo, { status: j.status }); sucesso(Object.assign(r, { status: j.status })) }
+      if (j.status === 'pago' || j.status === 'sinal') { Reservas.atualizar(j.codigo, { status: j.status }); sucesso(Object.assign(r, { status: j.status, divulgacao: j.divulgacao })) }
       else if (j.status === 'pendente') etapa2(r);
     });
   }
