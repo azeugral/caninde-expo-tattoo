@@ -71,9 +71,9 @@ Reservas.pronto.then(function () {
     const d = $('#r-desc'), tot = $('#r-tot'), tl = $('#r-tot-l');
     const dl = $('#r-desc-l'), pct = x => Math.round(x * 100) + '%';
     d.style.color = pag === 'pix' ? '' : '#e8dcb8';
-    if (pag === 'pix') { d.style.display = ''; dl.textContent = `Desconto Pix à vista (${pct(EXPO.descPix)}):`; d.querySelector('b').textContent = '-' + brl(v - pix); tot.textContent = brl(pix); tl.textContent = 'Total à vista:' }
-    else if (pag === 'parcelado') { d.style.display = ''; dl.textContent = `Acréscimo do parcelamento (${pct(EXPO.acrescimo)}):`; d.querySelector('b').textContent = '+' + brl(f.prazo - v); tot.textContent = brl(f.parcela); tl.textContent = 'Entrada hoje (Pix):' }
-    else { d.style.display = ''; dl.textContent = `Acréscimo do cartão (${pct(EXPO.acrescimo)}):`; d.querySelector('b').textContent = '+' + brl(f.cartao - v); tot.textContent = brl(f.cartao); tl.textContent = 'Total no cartão:' }
+    if (pag === 'pix') { d.style.display = ''; dl.textContent = `Desconto Pix à vista (${pct(EXPO.descPix)}):`; d.classList.remove('mais'); d.querySelector('b').textContent = '− ' + brl(v - pix); tot.textContent = brl(pix); tl.textContent = 'Total à vista:' }
+    else if (pag === 'parcelado') { d.style.display = ''; dl.textContent = `Acréscimo do parcelamento (${pct(EXPO.acrescimo)}):`; d.classList.add('mais'); d.querySelector('b').textContent = '+ ' + brl(f.prazo - v); tot.textContent = brl(f.parcela); tl.textContent = 'Entrada hoje (Pix):' }
+    else { d.style.display = ''; dl.textContent = `Acréscimo do cartão (${pct(EXPO.acrescimo)}):`; d.classList.add('mais'); d.querySelector('b').textContent = '+ ' + brl(f.cartao - v); tot.textContent = brl(f.cartao); tl.textContent = 'Total no cartão:' }
     $('#r-inclui').innerHTML = (tipo === 'individual' ? ['Vaga para 1 tatuador no estande ' + EXPO.medida.split(' (')[0], '1 credencial oficial de tatuador (pulseira)', 'Bancada e ponto de energia compartilhados', 'Pode se inscrever no concurso (24 categorias)'] : ['Estande inteiro de ' + EXPO.medida, '2 credenciais oficiais de tatuador (pulseiras)', 'Bancada e ponto de energia', 'Você escolhe a posição na planta']).map(t => `<li>${t}</li>`).join('');
     const btn = $('#ck-btn');
     btn.innerHTML = (pag === 'pix' ? `Gerar Pix à vista ${tipo === 'individual' ? 'da vaga' : 'do estande'} #${est}` : pag === 'parcelado' ? `Gerar Pix da entrada · #${est}` : `Pré-reservar #${est} e pagar no cartão`) + ' →';
@@ -144,6 +144,7 @@ Reservas.pronto.then(function () {
   function etapa2(r) {
     const box = $('#ck-esq');
     const esp = r.tipo === 'individual' ? `a Vaga ${r.vaga} do Estande #${r.estande}` : `o Estande #${r.estande}`;
+    box.parentElement.classList.add('etapa2');   // no celular o pagamento sobe e o resumo vai para baixo
     window.scrollTo({ top: box.getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' });
     if (r.pag === 'cartao' && r.api) {
       box.innerHTML = `<span class="prazo"><i></i>Pré-reserva de 48 horas garantida no croqui</span>
@@ -172,10 +173,10 @@ Reservas.pronto.then(function () {
     const cobrar = r.pag === 'parcelado' ? r.entrada : r.total;
     const payload = r.pixCopia || Pix.payload({ chave: 'pix-demonstracao@exemplo.com', nome: 'CANINDE EXPO TATTOO', cidade: 'CANINDE', valor: cobrar, txid: r.codigo.replace(/-/g, '') });
     const demo = !r.api || r.simulado;
-    box.innerHTML = `<span class="prazo"><i></i>Prazo de pagamento: 24 horas para o Pix</span>
+    box.innerHTML = `<span class="prazo"><i></i>Prazo do Pix: 24 horas</span>
       <h2 style="margin-top:16px">Pague com Pix para confirmar ${esp}</h2>
       <p class="sub">Código do pedido: <b>${r.codigo}</b> · espaço reservado por 24h aguardando a confirmação do banco</p>
-      <div class="pix-box"><div class="qr" id="qr"></div><div>
+      <div class="pix-box"><div class="pix-qr"><div class="qr" id="qr"></div><small>Abra o app do banco e escaneie</small></div><div class="pix-info">
         <span class="lbl">${r.pag === 'parcelado' ? 'Opção 2 · 1ª parcela / entrada no Pix (até 24h)' : `Opção 1 · valor total com ${Math.round(EXPO.descPix * 100)}% de desconto no Pix`}</span>
         <div class="val">${brl(cobrar)}</div>
         <p class="sub">${r.pag === 'parcelado' ? `Pagando esta entrada em até 24h, seu espaço fica travado no mapa. As outras ${EXPO.parcelasPix - 1} parcelas de ${brl(r.entrada)} vencem uma por mês, também no Pix, e ficam no Portal do Expositor.` : 'Pagamento único à vista, com o desconto do Pix já aplicado.'}</p>

@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '23'  # versão dos assets (cache)
+V = '24'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -106,7 +106,7 @@ def leve(h):
     h = _re.sub(r'<img src="(img/[^"?]+\.webp)"[^>]*>', troca, h)
     return _re.sub(r'<b>(@[\w.]+)</b>', lambda m: '<b>' + m.group(1).replace('_', '_<wbr>') + '</b>', h)  # @ longos quebram depois do _
 
-PG_FOTO = {'croqui.html': 'mesa', 'expositores.html': 'estande29', 'concurso.html': 'lettering', 'contato.html': 'oculos', 'ingressos.html': 'ringlight', 'checkout.html': 'bone', 'portal.html': 'foco'}
+PG_FOTO = {'croqui.html': 'mesa', 'expositores.html': 'estande29', 'concurso.html': 'lettering', 'contato.html': 'oculos', 'ingressos.html': 'ringlight', 'checkout.html': 'bone', 'portal.html': 'foco', 'divulgacao.html': 'foco'}
 
 CAT_SAB = [('Melhor de Sábado', 'Tema livre. Trabalho iniciado e finalizado no dia.', 1), ('Série de Desenhos', 'Desenhos autorais, de 8 a 12 folhas, de um único artista.', 0), ('Old School', 'Cultura tradicional americana e europeia, paleta clássica.', 0), ('Fechamento', 'Braço, perna, costas ou peito. Só tatuagens cicatrizadas e nunca premiadas.', 0), ('Revelação', 'Artistas com no máximo 3 anos de experiência.', 0), ('Cultura Brasileira', 'Personalidades, folclore ou história do Brasil.', 0), ('Regional', 'Tema ligado à cultura religiosa da cidade: São Francisco.', 1), ('Aquarela', 'Manchas leves, respingos e fusão de cores.', 0), ('New School', 'Tema livre, com ou sem bold line.', 0), ('Fine Line', 'Predomínio de linhas finas (1RL a 7RL).', 0), ('Cover Up', 'Cobertura total de tatuagem antiga. Foto da anterior obrigatória.', 0)]
 CAT_DOM = [('Melhor de Domingo', 'Tema livre. Trabalho iniciado e finalizado no dia.', 1), ('Neo Tradicional', 'Traços definidos, cores ilimitadas.', 0), ('Oriental', 'Japonês, chinês, tibetano ou indiano.', 0), ('Black Work', 'Só preto: hachura, ponto, traço simétrico.', 0), ('Pontilhismo', 'Desenho 100% feito em pontos.', 0), ('Tribal | Maori', 'Anatomia, aplicação do pigmento e simetria.', 0), ('Art Fusion', 'Fusão de estilos. Collab entre 2 artistas permitida.', 0), ('Preto e Cinza', 'Preto, cinza, sumi ou sombra tonalizada.', 0), ('Comics | Anime', 'Cultura pop: filmes, séries, mangás, jogos.', 0), ('Lettering', 'Caligrafia criada pelo artista, sem desenhos.', 0), ('Realismo', 'Reprodução fiel de imagens reais (exceto retrato).', 0), ('Colorido', 'Aplicação, harmonia e tonalidades de cores.', 0), ('Melhor do Evento', 'O grande prêmio da 8ª edição.', 1)]
@@ -408,6 +408,49 @@ PAGES['portal.html'] = head('Portal do Expositor · Canindé Expo Tattoo 2027', 
 <button class="btn-ck">Acessar meu painel</button><p class="sub" style="margin-top:14px;font-size:13px">O código aparece na tela de confirmação do pagamento. Perdeu? <a class="link-seta" href="{ZAP}?text=Perdi%20o%20c%C3%B3digo%20da%20minha%20reserva" target="_blank" rel="noopener">Fale no WhatsApp</a></p><div id="pt-res"></div></form></div>
 </main>
 ''' + foot(f'<script src="js/portal.js?v={V}"></script>')
+
+# ---------------- DIVULGAÇÃO (link pessoal enviado pela organização) ----------------
+UFS = 'AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split()
+ESTILOS = ['Realismo preto e cinza', 'Realismo colorido', 'Blackwork', 'Old school', 'Neotradicional', 'Oriental', 'Fine line', 'Geek / anime', 'Pontilhismo', 'Lettering', 'Aquarela', 'Autoral']
+PAGES['divulgacao.html'] = head('Divulgação oficial · Canindé Expo Tattoo 2027', 'Envie sua foto e seus trabalhos para o post oficial de confirmados da 8ª Canindé Expo Tattoo.', 'divulgacao.html').replace('<meta name="robots" content="noindex">', '<meta name="robots" content="noindex, nofollow">') + f"""
+<main class="noite dv">
+<section class="pg-cab" style="padding-bottom:40px"><div class="wrap"><span class="chip"><i></i>Divulgação oficial · 8ª edição</span><h1 id="dv-tit">Seu cartaz de <em>confirmado</em></h1><p id="dv-sub">Envie seu retrato e os seus melhores trabalhos, enquadre na moldura oficial e confira a legenda do carrossel que vai ao ar no Instagram <b>@caninde_expotattoo2026</b>, em collab com você.</p></div></section>
+<section class="wrap" id="dv-aviso" hidden><div class="painel dv-msg"><h2>Carregando</h2><p></p></div></section>
+<section class="wrap dv-grade" id="dv-app" hidden>
+<form class="dv-form" id="dv-form" novalidate>
+<div class="painel"><span class="etapa">1 · Seus dados</span>
+<div class="campos">
+<div class="campo"><label class="lbl" for="dv-nome">Nome artístico <em>*</em></label><input id="dv-nome" name="nome" maxlength="40" placeholder="Como vai no cartaz"></div>
+<div class="campo"><label class="lbl" for="dv-ig">Instagram (para o collab) <em>*</em></label><input id="dv-ig" name="instagram" maxlength="40" placeholder="@seuinstagram" autocapitalize="none" autocomplete="off"></div>
+<div class="campo"><label class="lbl" for="dv-cidade">Cidade <em>*</em></label><input id="dv-cidade" name="cidade" maxlength="40" placeholder="Ex.: Fortaleza"></div>
+<div class="campo"><label class="lbl" for="dv-uf">UF <em>*</em></label><select id="dv-uf" name="uf">{''.join(f'<option{" selected" if u == "CE" else ""}>{u}</option>' for u in UFS)}</select></div>
+<div class="campo"><label class="lbl" for="dv-gen">Como referir na legenda</label><select id="dv-gen" name="genero"><option value="ELE">Ele · tatuador</option><option value="ELA">Ela · tatuadora</option><option value="ESTUDIO">Estúdio · coletivo</option></select></div>
+<div class="campo"><label class="lbl" for="dv-est">Estúdio (opcional)</label><input id="dv-est" name="estudio" maxlength="60" placeholder="Nome do estúdio"></div>
+<div class="campo cheio"><label class="lbl" for="dv-estilos">Estilos principais</label><input id="dv-estilos" name="estilos" maxlength="160" placeholder="Ex.: Realismo preto e cinza · Oriental"><div class="dv-chips">{''.join(f'<button type="button" data-estilo="{e}">+ {e}</button>' for e in ESTILOS)}</div></div>
+<div class="campo cheio"><label class="lbl" for="dv-apres">Breve apresentação ou prêmios (opcional)</label><textarea id="dv-apres" name="apresentacao" maxlength="400" rows="3" placeholder="Ex.: Tatuador há 8 anos, premiado em convenções do Nordeste."></textarea></div>
+</div></div>
+
+<div class="painel"><span class="etapa">2 · Retrato (lâmina 1, a capa)</span><p class="sub">Uma foto sua nítida, com o rosto visível. Arraste a foto no cartaz para enquadrar e use o zoom.</p>
+<label class="dv-arq"><input type="file" id="dv-foto" accept="image/jpeg,image/png,image/webp,image/heic,image/*"><span>Escolher foto</span><small id="dv-foto-nome">Nenhuma foto escolhida</small></label>
+<div class="dv-zoom" id="dv-zoom-box" hidden><span>Zoom</span><input type="range" id="dv-zoom" min="1" max="3" step="0.01" value="1"><button type="button" class="btn-txt" id="dv-centro">Centralizar</button></div>
+</div>
+
+<div class="painel"><span class="etapa">3 · Seus melhores trabalhos (<b id="dv-n">0</b>/6)</span><p class="sub">De 2 a 5 fotos limpas, uma tatuagem por foto (máximo 6). Cada uma vira uma lâmina 4:5: arraste para enquadrar e mude a ordem nas setas.</p>
+<label class="dv-arq"><input type="file" id="dv-obras" accept="image/jpeg,image/png,image/webp,image/heic,image/*" multiple><span>Adicionar fotos</span><small>JPG, PNG ou WebP</small></label>
+<div class="dv-obras" id="dv-lista"></div>
+</div>
+
+<div class="painel"><span class="etapa">4 · Legenda do post</span><p class="sub">Montada com os seus dados. Pode ajustar o texto antes de enviar.</p>
+<textarea id="dv-leg" rows="14" maxlength="2200"></textarea><button type="button" class="btn-txt" id="dv-leg-refaz">Refazer a legenda com os dados</button></div>
+
+<div class="painel"><label class="aceite"><input type="checkbox" id="dv-ok"><span>Autorizo o uso destas imagens na divulgação oficial da Canindé Expo Tattoo 2027 e o convite de collab no Instagram pelo perfil @caninde_expotattoo2026.</span></label>
+<p class="erro-geral" id="dv-erro"></p><button class="btn-ck" id="dv-btn">Enviar material →</button>
+<p class="sub" style="margin-top:12px;font-size:13px">Dúvidas? <a class="link-seta" href="{ZAP}" target="_blank" rel="noopener">Fale com a organização no WhatsApp</a></p></div>
+</form>
+<aside class="dv-prev"><div class="dv-cola"><span class="rot">Prévia ao vivo · cartaz 4:5</span><canvas id="dv-cartaz" width="1122" height="1402" aria-label="Prévia do cartaz"></canvas><p class="dv-dica" id="dv-dica">Escolha a sua foto para ver o cartaz.</p></div></aside>
+</section>
+</main>
+""" + foot(f'<script src="js/divulgacao.js?v={V}"></script>')
 
 # ---------------- LEGAIS ----------------
 def legal(arq, tit, desc, corpo):

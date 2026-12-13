@@ -958,3 +958,71 @@ section.wrap+.faixa-foto{margin-top:72px}
   .bf img{filter:none}
   .ff-img img{filter:none}
 }
+
+/* ---------- divulgação (link pessoal dos confirmados) ---------- */
+@font-face{font-family:'Sancreek';src:url(../fonts/Sancreek-Regular.ttf) format('truetype');font-display:swap}
+.dv-grade{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start;padding-bottom:96px}
+.dv-form{display:grid;gap:20px}
+.dv-form .painel{padding:28px}
+.dv-form .etapa{display:block;margin-bottom:14px}
+.dv-form .sub{font-size:14px;color:#a9b3b5;margin:-6px 0 16px}
+.dv-form .campo textarea,#dv-leg{width:100%;background:rgba(0,0,0,.25);border:1px solid rgba(255,255,255,.12);border-radius:0;color:#f3ead2;padding:12px 14px;font-size:15px;resize:vertical}
+#dv-leg{font-size:14px;line-height:1.55;margin-bottom:10px}
+.dv-form .campo textarea:focus,#dv-leg:focus{outline:none;border-color:var(--ouro)}
+.dv-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dv-chips button{background:transparent;border:1px solid rgba(212,164,65,.35);color:#d8c79c;font-size:12.5px;padding:6px 11px;cursor:pointer;font-family:var(--f-cond);letter-spacing:.04em}
+.dv-chips button:hover,.dv-chips button.on{border-color:var(--ouro);color:#120f0a;background:var(--ouro)}
+.dv-arq{display:flex;align-items:center;gap:14px;flex-wrap:wrap;cursor:pointer}
+.dv-arq input{position:absolute;width:1px;height:1px;opacity:0}
+.dv-arq span{background:var(--ouro);color:#120f0a;font-family:var(--f-cond);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:13px;padding:11px 18px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+.dv-arq:focus-within span{outline:2px solid #fff;outline-offset:3px}
+.dv-arq small{color:#a9b3b5;font-size:13px}
+.dv-zoom{display:flex;align-items:center;gap:14px;margin-top:16px;color:#d8d2c2;font-family:var(--f-cond);text-transform:uppercase;letter-spacing:.1em;font-size:13px}
+.dv-zoom input{flex:1;accent-color:var(--ouro)}
+.dv-obras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:18px}
+.dv-obra{position:relative;border:1px solid rgba(212,164,65,.3);background:#0b0a09}
+.dv-obra canvas{display:block;width:100%;height:auto;aspect-ratio:4/5;cursor:grab;touch-action:none}
+.dv-obra .ln{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;font-family:var(--f-cond);font-size:12px;color:#d8c79c;letter-spacing:.08em}
+.dv-obra .ln div{display:flex;gap:4px}
+.dv-obra button{background:rgba(0,0,0,.4);border:1px solid rgba(255,255,255,.15);color:#efe6cf;width:28px;height:28px;cursor:pointer;font-size:14px;line-height:1}
+.dv-obra button:hover{border-color:var(--ouro);color:var(--ouro)}
+.dv-obra input[type=range]{width:calc(100% - 16px);margin:0 8px 8px;accent-color:var(--ouro)}
+.dv-prev{position:sticky;top:96px}
+.dv-cola{display:grid;gap:12px}
+#dv-cartaz{width:100%;height:auto;aspect-ratio:4/5;display:block;border:1px solid rgba(212,164,65,.4);box-shadow:0 30px 60px rgba(0,0,0,.5);cursor:grab;touch-action:none;background:#05080a}
+#dv-cartaz.arrasta{cursor:grabbing}
+.dv-dica{font-size:13px;color:#a9b3b5;text-align:center;margin:0}
+.dv-msg{text-align:center;padding:48px 28px;margin-bottom:96px}
+.dv-msg h2{color:#f3ead2;font-size:30px;margin:0 0 10px}
+.dv-msg p{color:#cfc8b6;max-width:560px;margin:0 auto}
+.dv-ok-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin:24px auto 0;max-width:720px}
+.dv-ok-grade img{width:100%;height:auto;display:block;border:1px solid rgba(212,164,65,.3)}
+@media (max-width:980px){
+  .dv-grade{grid-template-columns:1fr;gap:20px}
+  .dv-prev{position:static}
+  .dv-cola{max-width:420px;margin:0 auto;width:100%}
+}
+@media (max-width:640px){
+  .dv-form .painel{padding:20px}
+  .dv-obras{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dv-form .campos{grid-template-columns:1fr}
+}
+
+/* ---------- v7 · auditoria do pagamento (13/12) ---------- */
+/* os cantos de adorno punham .resumo em position:relative e o top:100px do sticky empurrava o resumo 100 px para baixo */
+.ck .resumo{position:sticky;top:96px}
+@media(max-width:980px){.ck .resumo{position:relative;top:0}}
+/* bloco do Pix: QR e coluna de texto com a mesma altura; o botão de copiar fecha embaixo, alinhado à legenda do QR */
+.pix-box{align-items:stretch}
+.pix-qr{display:flex;flex-direction:column;gap:10px}
+.pix-qr small{text-align:center;font-size:12px;color:#a9b3b5;letter-spacing:.02em}
+.pix-info{display:flex;flex-direction:column;min-width:0}
+.pix-info .lbl{margin-bottom:6px;line-height:1.35}
+.pix-info .val{line-height:1.1;margin:2px 0 6px}
+.pix-info .sub{margin:0}
+.pix-info textarea{flex:1;min-height:76px;margin:12px 0;scrollbar-width:thin}
+.pix-info #copiar{width:100%;justify-content:center}
+@media(max-width:560px){.pix-qr{max-width:240px;margin:0 auto;width:100%}}
+/* acréscimo (parcelado/cartão) não é desconto: sai do verde */
+.contas .ln.desc.mais,.contas .ln.desc.mais b{color:var(--ouro-cl)}
+@media(max-width:980px){.ck.etapa2 .resumo{order:2}}
