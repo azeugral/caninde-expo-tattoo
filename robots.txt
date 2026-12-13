@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /checkout
+Disallow: /portal
+Disallow: /divulgacao
+
+Sitemap: https://canindeexpotattoo.com.br/sitemap.xml

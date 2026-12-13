@@ -4,6 +4,8 @@ Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
 V = '24'  # versão dos assets (cache)
+DOMINIO = 'https://canindeexpotattoo.com.br'  # site no Cloudflare Pages: URLs curtas (/croqui), canonical e sitemap
+FECHADAS = {'checkout.html', 'portal.html', 'divulgacao.html'}  # fora do Google
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -477,9 +479,27 @@ legal('termos.html', 'Termos de Uso', 'Termos de uso do site.', '''
 <h2>Ingressos de visitante</h2><p>Cada ingresso dá direito a uma entrada nos dias indicados nele e vale uma única vez: o QR Code é lido na portaria. Guarde o seu ingresso e não divulgue o QR, porque quem apresentar primeiro entra.</p><p>A meia-entrada vale para quem tem o direito previsto em lei (estudantes, pessoas com deficiência e acompanhante, jovens de baixa renda com ID Jovem e pessoas com 60 anos ou mais). O documento que comprova o direito é pedido na entrada; sem ele, é preciso completar o valor da inteira.</p><p>Compra pela internet: você pode desistir em até 7 dias depois da compra, desde que antes do evento, e recebe o valor de volta pelo mesmo meio de pagamento. Peça pelo WhatsApp da organização com o código do pedido.</p><p>Os preços seguem o lote vigente no momento da compra. O pedido no Pix fica reservado por 2 horas e no cartão por 24 horas; sem pagamento no prazo, é cancelado.</p>
 <h2>Imagens</h2><p>As artes e fotos são da Canindé Expo Tattoo e dos artistas participantes.</p>''')
 
+import re
+def curta(k): return '/' if k == 'index.html' else '/' + k[:-5]
+def dominio(k, v):
+    # links internos sem .html (o Cloudflare Pages manda 308 de /x.html para /x; o Google acusa "página com redirecionamento")
+    v = re.sub(r'href="([a-z]+)\.html', lambda m: 'href="' + curta(m.group(1) + '.html'), v)
+    url = DOMINIO + curta(k)
+    rob = '<meta name="robots" content="noindex, nofollow">' if k in FECHADAS else f'<link rel="canonical" href="{url}">\n<meta property="og:url" content="{url}">'
+    v = re.sub(r'<meta name="robots" content="[^"]*">', rob, v, count=1)
+    v = v.replace('content="img/og.jpg"', f'content="{DOMINIO}/img/og.jpg"', 1)
+    # o Cloudflare troca e-mails por /cdn-cgi/l/email-protection (404 no Google): desligado na página toda
+    v = v.replace('<body>', '<body>\n<!--email_off-->', 1).replace('</body>', '<!--/email_off-->\n</body>', 1)
+    return v
+
 os.makedirs('.', exist_ok=True)
 for k, v in PAGES.items():
     if k in PG_FOTO: v = v.replace('class="pg-cab"', f'class="pg-cab f-{PG_FOTO[k]}"', 1)
-    v = leve(v)
+    v = dominio(k, leve(v))
     io.open(k, 'w', encoding='utf-8', newline='\n').write(v)
+abertas = [k for k in PAGES if k not in FECHADAS]
+ordem = ['index.html', 'croqui.html', 'expositores.html', 'ingressos.html', 'concurso.html', 'historia.html', 'contato.html']
+abertas.sort(key=lambda k: ordem.index(k) if k in ordem else 99)
+io.open('sitemap.xml', 'w', encoding='utf-8', newline='\n').write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{DOMINIO}{curta(k)}</loc></url>\n' for k in abertas) + '</urlset>\n')
+io.open('robots.txt', 'w', encoding='utf-8', newline='\n').write(f'User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /portal\nDisallow: /divulgacao\n\nSitemap: {DOMINIO}/sitemap.xml\n')
 print('ok', len(PAGES), 'páginas')
