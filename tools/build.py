@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '22'  # versão dos assets (cache)
+V = '23'  # versão dos assets (cache)
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'
 ZAP = 'https://wa.me/5585998346964'
 I = {
@@ -123,7 +123,7 @@ EXP = [('concurso.html', 'img/historia/2024-tattoo.webp', 'Concurso', '24 catego
        ('concurso.html', 'img/historia/2023-palco.webp', 'Palco', 'Julgamento a partir das 19h e premiação no palco.'),
        ('contato.html', 'img/historia/jardineira-aerea.webp', 'Jardineira Park', 'O evento dentro do hotel: suítes, chalés e parque aquático.'),
        ('expositores.html', 'img/historia/2023-premiados.webp', 'Expositores', 'Tatuadores do Ceará e de outros estados.')]
-PATS = [('logo-ralado.webp', 'Ralado Tattoo Studio', 'Realização', ''), ('logo-jardineira.webp', 'Jardineira Park Hotel', 'Empresa parceira', ' claro'), ('logo-inkdraw.webp', 'InkDraw Tecnologia e Arte', 'Empresa parceira', '')]
+PATS = [('logo-ralado.webp', 'Ralado Tattoo Studio', 'Realização', ''), ('logo-jardineira-c.webp', 'Jardineira Park Hotel', 'Empresa parceira', ''), ('logo-inkdraw.webp', 'InkDraw Tecnologia e Arte', 'Empresa parceira', ''), ('logo-sistelbras.webp', 'Sistelbras Provedor de Internet', 'Empresa parceira', '')]
 def pats_set(k):
     """Um conjunto do carrossel; o 2º é cópia para o loop e fica fora do leitor de tela e do Tab."""
     esc = ' aria-hidden="true"' if k else ''
