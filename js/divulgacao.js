@@ -4,7 +4,10 @@
 (function () {
   const $ = s => document.querySelector(s);
   const API = (/^(localhost|127\.)/.test(location.hostname) ? 'http://localhost:8787' : 'https://pagar.lrgz.com.br') + '/api/expo/caninde-2027';
-  const token = new URLSearchParams(location.search).get('c') || '';
+  const QS = new URLSearchParams(location.search);
+  const token = QS.get('c') || '';
+  // ?exemplo=artista|especial|jurado|colaborador: demonstração para a organização mostrar (não envia nada)
+  const EXEMPLO = QS.has('exemplo') ? (['artista', 'especial', 'jurado', 'colaborador'].includes(QS.get('exemplo')) ? QS.get('exemplo') : 'artista') : '';
   const app = $('#dv-app'), aviso = $('#dv-aviso');
   const F = $('#dv-form');
   const cv = $('#dv-cartaz'), cx = cv.getContext('2d');
@@ -68,17 +71,21 @@
     for (let i = 1; i < p.length; i++) if (x <= p[i][0]) { const [x0, y0] = p[i - 1], [x1, y1] = p[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0) }
     return p[p.length - 1][1];
   }
+  // mesmo desenho da faixa original: letra alta e condensada (Bitter Black a 70% de largura), centrada na faixa,
+  // cada letra girando com o arco. Se o texto não couber, aperta a largura até 80% e só então diminui o corpo.
   function textoNaFita(c, txt) {
-    let tam = 64, esp = 3;
-    const larg = () => { c.font = `${tam}px Sancreek`; return [...txt].reduce((s, ch) => s + c.measureText(ch).width + esp, -esp) };
-    while (larg() > 590 && tam > 30) tam -= 2;
+    let tam = 84, sx = 0.7;
+    const esp = ch => ch === ' ' ? 14 : 4;
+    const larg = () => { c.font = `900 ${tam}px Fita`; return [...txt].reduce((s, ch) => s + c.measureText(ch).width * sx + esp(ch), -4) };
+    while (larg() > 592 && sx > 0.56) sx -= 0.01;
+    while (larg() > 592 && tam > 40) tam -= 2;
     let x = 564 - larg() / 2;
-    c.fillStyle = '#231507'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
+    c.fillStyle = '#1f0c02'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
     for (const ch of txt) {
-      const wch = c.measureText(ch).width, mx = x + wch / 2;
+      const wch = c.measureText(ch).width * sx, mx = x + wch / 2;
       const ang = Math.atan2(topoFita(mx + 6) - topoFita(mx - 6), 12);
-      c.save(); c.translate(mx, topoFita(mx) + 58 + tam * 0.36); c.rotate(ang); c.fillText(ch, 0, 0); c.restore();
-      x += wch + esp;
+      c.save(); c.translate(mx, topoFita(mx) + 73 - (84 - tam) * 0.35); c.rotate(ang); c.scale(sx, 1); c.fillText(ch, 0, 0); c.restore();
+      x += wch + esp(ch);
     }
   }
   function ajustar(c, txt, fonte, max, tam) { do { c.font = fonte.replace('#', tam) } while (c.measureText(txt).width > max && (tam -= 2) > 20); return tam }
@@ -182,6 +189,7 @@
     pinta(c.getContext('2d')); return c.toDataURL('image/jpeg', .9);
   }
   async function enviar(e) {
+    if (info && info.exemplo) { e.preventDefault(); return }
     e.preventDefault(); erro('');
     const ig = F.instagram.value.trim().replace(/^@+/, '');
     if (!F.nome.value.trim()) return erro('Escreva o seu nome artístico.');
@@ -207,14 +215,14 @@
 
   // ---------------- início ----------------
   async function iniciar() {
-    if (!/^[A-Za-z0-9_-]{20,40}$/.test(token)) return msg('Link incompleto', 'Abra o link exatamente como a organização mandou. Se não funcionar, peça um novo no WhatsApp.');
+    if (!EXEMPLO && !/^[A-Za-z0-9_-]{20,40}$/.test(token)) return msg('Link incompleto', 'Abra o link exatamente como a organização mandou. Se não funcionar, peça um novo no WhatsApp.');
     msg('Carregando', 'Preparando a moldura oficial…');
     try {
       const [r, g, cheia, fita] = await Promise.all([
-        fetch(`${API}/divulgacao/${encodeURIComponent(token)}`, { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.erro || 'Link inválido.'); return j }),
+        EXEMPLO ? { tipo: EXEMPLO, nome: '', dados: {}, status: 'aguardando', exemplo: true } : fetch(`${API}/divulgacao/${encodeURIComponent(token)}`, { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.erro || 'Link inválido.'); return j }),
         fetch('img/divulgacao/geo.json').then(x => x.json()),
         carregar('img/divulgacao/moldura.png'), carregar('img/divulgacao/moldura-fita.png'),
-        document.fonts.load('60px Sancreek'), document.fonts.load('600 28px Oswald'),
+        document.fonts.load('60px Sancreek'), document.fonts.load('900 60px Fita'), document.fonts.load('600 28px Oswald'),
       ]);
       info = r; geo = g; molduras = { cheia, fita };
     } catch (x) { return msg('Link indisponível', esc(x.message)) }
@@ -223,6 +231,12 @@
     aviso.hidden = true; app.hidden = false;
     const rot = { artista: 'artista confirmado', especial: 'presença especial', jurado: 'jurado confirmado', colaborador: 'colaborador' }[info.tipo] || 'confirmado';
     $('#dv-tit').innerHTML = `Seu cartaz de <em>${esc(rot)}</em>`;
+    if (info.exemplo) {
+      const nomes = { artista: 'Artista', especial: 'Presença especial', jurado: 'Jurado', colaborador: 'Colaborador' };
+      $('#dv-tit').insertAdjacentHTML('beforebegin', `<div class="dv-exemplo"><b>Exemplo</b> · cada convidado recebe um link pessoal; aqui é só para ver. Tipo de cartaz:<div class="dv-tipos">${Object.entries(nomes).map(([k, v]) => `<a href="?exemplo=${k}"${k === info.tipo ? ' class="on" aria-current="true"' : ''}>${v}</a>`).join('')}</div></div>`);
+      F.nome.value = 'Seu nome artístico'; F.cidade.value = 'Canindé'; F.uf.value = 'CE';
+      const b = F.querySelector('button[type=submit],.btn-ck'); if (b) { b.disabled = true; b.textContent = 'Exemplo: o envio fica no link pessoal'; }
+    }
     const d = info.dados || {};
     F.nome.value = d.nome || info.nome || '';
     F.instagram.value = d.instagram ? '@' + d.instagram : '';
