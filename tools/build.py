@@ -3,7 +3,7 @@
 Rodar da pasta expo/:  python tools/build.py"""
 import os, io
 
-V = '30'  # versão dos assets (cache)
+V = '31'  # versão dos assets (cache)
 DOMINIO = 'https://canindeexpotattoo.com.br'  # site no Cloudflare Pages: URLs curtas (/croqui), canonical e sitemap
 FECHADAS = {'checkout.html', 'portal.html', 'divulgacao.html'}  # fora do Google
 IG = 'https://www.instagram.com/caninde_expotattoo2026/'

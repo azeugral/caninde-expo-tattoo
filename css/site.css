@@ -1119,3 +1119,9 @@ section.wrap+.faixa-foto{margin-top:72px}
 .ok-divulga h3{font-family:var(--f-disp);font-weight:400;text-transform:uppercase;font-size:26px;line-height:1.05;color:#f3ead2}
 .ok-divulga p{font-size:14px;color:#cfc8b6;line-height:1.55}
 #dv-cartaz{max-height:calc(100vh - 150px);width:auto;max-width:100%;margin:0 auto}
+
+/* listas e autopreenchimento legíveis no tema escuro */
+select{color-scheme:dark}
+select option,select optgroup{background:#161513;color:#f3ead2}
+select option:checked{background:#d9a83e;color:#1b1207}
+input:-webkit-autofill,input:-webkit-autofill:hover,input:-webkit-autofill:focus,textarea:-webkit-autofill,select:-webkit-autofill{-webkit-text-fill-color:#f3ead2;-webkit-box-shadow:0 0 0 1000px #191714 inset;box-shadow:0 0 0 1000px #191714 inset;caret-color:#f3ead2;transition:background-color 9999s}

@@ -103,25 +103,30 @@
     c.drawImage(tipo === 'artista' ? molduras.cheia : molduras.fita, 0, 0, W, H);
     if (tipo !== 'artista') { const t = FITA[tipo]; textoNaFita(c, Array.isArray(t) ? t[F.genero.value === 'ELA' ? 1 : 0] : t) }
 
-    // nome (dourado) e cidade • UF no painel escuro
+    // painel escuro: nome (dourado), @ do Instagram (collab) e cidade • UF com a bandeira
     const P = geo.painel, B = geo.barra, mx = (P.x0 + P.x1) / 2, k = geo.escala || 1;
     const nome = (F.nome.value.trim() || info?.nome || 'SEU NOME').toUpperCase();
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    const yN = P.y0 + 86 * k;
-    const tam = ajustar(c, nome, '#px Sancreek', P.x1 - P.x0 - 70 * k, Math.round(70 * k));
+    const yN = P.y0 + 64 * k;
+    const tam = ajustar(c, nome, '#px Sancreek', P.x1 - P.x0 - 80 * k, Math.round(56 * k));
     const g = c.createLinearGradient(0, yN - tam, 0, yN);
     g.addColorStop(0, '#fff1b8'); g.addColorStop(.45, '#e9b94a'); g.addColorStop(1, '#a8701f');
-    c.lineJoin = 'round'; c.lineWidth = 6 * k; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(nome, mx, yN);
+    c.lineJoin = 'round'; c.lineWidth = 5 * k; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(nome, mx, yN);
     c.fillStyle = g; c.fillText(nome, mx, yN);
 
+    const arroba = '@' + (F.instagram.value.trim().replace(/^@+/, '').replace(/\s+/g, '').toLowerCase() || 'seuinstagram');
+    const yA = P.y0 + 101 * k;
+    ajustar(c, arroba, '600 #px Oswald', P.x1 - P.x0 - 160 * k, Math.round(31 * k));
+    c.fillStyle = '#f2cd73'; c.fillText(arroba, mx, yA);
+
     const cid = `${(F.cidade.value.trim() || 'CIDADE').toUpperCase()} • ${F.uf.value}`;
-    const esp = 2.5 * k, yC = P.y1 - 26 * k;
-    ajustar(c, cid, '600 #px Oswald', P.x1 - P.x0 - 200 * k, Math.round(30 * k));
+    const esp = 2 * k, yC = P.y1 - 17 * k;
+    ajustar(c, cid, '500 #px Oswald', P.x1 - P.x0 - 220 * k, Math.round(25 * k));
     const band = bandeiras[F.uf.value];
-    const bw = band ? 48 * k : 0, gap = band ? 14 * k : 0;
+    const bh = 26 * k, bw = band ? bh * 1.5 : 0, gap = band ? 10 * k : 0;
     const tw = espacado(c, cid, esp), x0 = mx - (bw + gap + tw) / 2;
-    if (band) { c.fillStyle = '#c9a24a'; c.fillRect(x0 - 1.5, yC - 28.5 * k, bw + 3, 35 * k); c.drawImage(band, x0, yC - 27 * k, bw, 32 * k) }
-    c.fillStyle = '#efe2bf'; c.textAlign = 'left'; escreverEspacado(c, cid, x0 + bw + gap, yC, esp);
+    if (band) { c.fillStyle = '#c9a24a'; c.fillRect(x0 - 1, yC - bh - 1 + 2 * k, bw + 2, bh + 2); c.drawImage(band, x0, yC - bh + 2 * k, bw, bh) }
+    c.fillStyle = '#d9cfb3'; c.textAlign = 'left'; escreverEspacado(c, cid, x0 + bw + gap, yC, esp);
 
     // data na barra de pergaminho
     c.textAlign = 'center'; c.fillStyle = '#2a1906';
