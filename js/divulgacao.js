@@ -1,5 +1,5 @@
 // Divulgação oficial: link pessoal (divulgacao.html?c=TOKEN) enviado pela organização.
-// O cartaz é montado aqui mesmo, num canvas, na moldura oficial (img/divulgacao). As lâminas saem em 1080x1920 (formato vertical da moldura oficial)
+// O cartaz é montado aqui mesmo, num canvas, na moldura oficial (img/divulgacao). As lâminas saem em 1080x1350 (4:5, feed e stories)
 // e vão para o servidor da LRGZ, que entrega o carrossel pronto no painel do Ralado.
 (function () {
   const $ = s => document.querySelector(s);
@@ -11,7 +11,7 @@
   const app = $('#dv-app'), aviso = $('#dv-aviso');
   const F = $('#dv-form');
   const cv = $('#dv-cartaz'), cx = cv.getContext('2d');
-  const W = 1080, H = 1920, OUT_W = 1080, OUT_H = 1920;
+  const W = 1080, H = 1350, OUT_W = 1080, OUT_H = 1350;
   let JAN = { x: 229, y: 351, w: 626, h: 956 };                    // janela da foto (vem do geo; a fita cobre a borda de baixo)
   const DATA = '26 E 27 DE JUNHO · CANINDÉ-CE · 2027';      // na barra de pergaminho
   const FITA = { especial: 'PRESENÇA ESPECIAL', jurado: ['JURADO CONFIRMADO', 'JURADA CONFIRMADA'], colaborador: 'COLABORADOR' };
@@ -104,28 +104,28 @@
     if (tipo !== 'artista') { const t = FITA[tipo]; textoNaFita(c, Array.isArray(t) ? t[F.genero.value === 'ELA' ? 1 : 0] : t) }
 
     // nome (dourado) e cidade • UF no painel escuro
-    const P = geo.painel, B = geo.barra, mx = (P.x0 + P.x1) / 2;
+    const P = geo.painel, B = geo.barra, mx = (P.x0 + P.x1) / 2, k = geo.escala || 1;
     const nome = (F.nome.value.trim() || info?.nome || 'SEU NOME').toUpperCase();
     c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    const yN = P.y0 + 86;
-    const tam = ajustar(c, nome, '#px Sancreek', P.x1 - P.x0 - 70, 70);
+    const yN = P.y0 + 86 * k;
+    const tam = ajustar(c, nome, '#px Sancreek', P.x1 - P.x0 - 70 * k, Math.round(70 * k));
     const g = c.createLinearGradient(0, yN - tam, 0, yN);
     g.addColorStop(0, '#fff1b8'); g.addColorStop(.45, '#e9b94a'); g.addColorStop(1, '#a8701f');
-    c.lineJoin = 'round'; c.lineWidth = 6; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(nome, mx, yN);
+    c.lineJoin = 'round'; c.lineWidth = 6 * k; c.strokeStyle = 'rgba(0,0,0,.75)'; c.strokeText(nome, mx, yN);
     c.fillStyle = g; c.fillText(nome, mx, yN);
 
     const cid = `${(F.cidade.value.trim() || 'CIDADE').toUpperCase()} • ${F.uf.value}`;
-    const esp = 2.5, yC = P.y1 - 26;
-    ajustar(c, cid, '600 #px Oswald', P.x1 - P.x0 - 200, 30);
+    const esp = 2.5 * k, yC = P.y1 - 26 * k;
+    ajustar(c, cid, '600 #px Oswald', P.x1 - P.x0 - 200 * k, Math.round(30 * k));
     const band = bandeiras[F.uf.value];
-    const bw = band ? 48 : 0, gap = band ? 14 : 0;
+    const bw = band ? 48 * k : 0, gap = band ? 14 * k : 0;
     const tw = espacado(c, cid, esp), x0 = mx - (bw + gap + tw) / 2;
-    if (band) { c.fillStyle = '#c9a24a'; c.fillRect(x0 - 1.5, yC - 28.5, bw + 3, 35); c.drawImage(band, x0, yC - 27, bw, 32) }
+    if (band) { c.fillStyle = '#c9a24a'; c.fillRect(x0 - 1.5, yC - 28.5 * k, bw + 3, 35 * k); c.drawImage(band, x0, yC - 27 * k, bw, 32 * k) }
     c.fillStyle = '#efe2bf'; c.textAlign = 'left'; escreverEspacado(c, cid, x0 + bw + gap, yC, esp);
 
     // data na barra de pergaminho
     c.textAlign = 'center'; c.fillStyle = '#2a1906';
-    const td = ajustar(c, DATA, '#px Sancreek', B.x1 - B.x0 - 90, 40);
+    const td = ajustar(c, DATA, '#px Sancreek', B.x1 - B.x0 - 90 * k, Math.round(40 * k));
     c.font = `${td}px Sancreek`;
     c.fillText(DATA, (B.x0 + B.x1) / 2, (B.y0 + B.y1) / 2 + td * 0.36);
     c.setTransform(1, 0, 0, 1, 0, 0);
@@ -144,12 +144,12 @@
     obras.forEach((o, i) => {
       const d = document.createElement('div'); d.className = 'dv-obra';
       d.innerHTML = `<div class="ln"><span>LÂMINA ${String(i + 2).padStart(2, '0')}</span><div><button type="button" data-a="esq" aria-label="Mover para antes">‹</button><button type="button" data-a="dir" aria-label="Mover para depois">›</button><button type="button" data-a="tira" aria-label="Remover">×</button></div></div>`;
-      const c = document.createElement('canvas'); c.width = 360; c.height = 640; d.insertBefore(c, d.firstChild);
+      const c = document.createElement('canvas'); c.width = 432; c.height = 540; d.insertBefore(c, d.firstChild);
       const z = document.createElement('input'); z.type = 'range'; z.min = 1; z.max = 3; z.step = .01; z.value = o.z; z.setAttribute('aria-label', 'Zoom');
       d.appendChild(z);
-      const pinta = () => desenharObra(o, c.getContext('2d'), 360, 640);
-      arrastavel(c, o, 360, 640, pinta);
-      z.addEventListener('input', () => { o.z = +z.value; prender(o, 360, 640); pinta() });
+      const pinta = () => desenharObra(o, c.getContext('2d'), 432, 540);
+      arrastavel(c, o, 432, 540, pinta);
+      z.addEventListener('input', () => { o.z = +z.value; prender(o, 432, 540); pinta() });
       d.querySelector('[data-a=esq]').onclick = () => { if (i) { [obras[i - 1], obras[i]] = [obras[i], obras[i - 1]]; listarObras(); legenda() } };
       d.querySelector('[data-a=dir]').onclick = () => { if (i < obras.length - 1) { [obras[i + 1], obras[i]] = [obras[i], obras[i + 1]]; listarObras(); legenda() } };
       d.querySelector('[data-a=tira]').onclick = () => { obras.splice(i, 1); listarObras(); legenda() };
@@ -217,8 +217,8 @@
     try {
       const [r, g, cheia, fita] = await Promise.all([
         EXEMPLO ? { tipo: EXEMPLO, nome: '', dados: {}, status: 'aguardando', exemplo: true } : fetch(`${API}/divulgacao/${encodeURIComponent(token)}`, { cache: 'no-store' }).then(async x => { const j = await x.json().catch(() => ({})); if (!x.ok) throw new Error(j.erro || 'Link inválido.'); return j }),
-        fetch('img/divulgacao/geo-story.json').then(x => x.json()),
-        carregar('img/divulgacao/moldura-story.webp'), carregar('img/divulgacao/moldura-story-fita.webp'),
+        fetch('img/divulgacao/geo-feed.json').then(x => x.json()),
+        carregar('img/divulgacao/moldura-feed.webp'), carregar('img/divulgacao/moldura-feed-fita.webp'),
         document.fonts.load('60px Sancreek'), document.fonts.load('900 60px Fita'), document.fonts.load('600 28px Oswald'),
       ]);
       info = r; geo = g; JAN = g.janela; molduras = { cheia, fita };
